@@ -63,6 +63,8 @@ public struct Const {
     static let authenticationSucceeded = "Const.NotificationNames.authenticationSucceeded"
     static let dismissExpiredForm = "Const.NotificationNames.dismissExpiredForm"
     static let bookmarkChanged = "Const.NotificationNames.bookmarkChanged"
+    static let hideHelp = "Const.NotificationNames.hideHelp"
+    static let discardHideHelp = "Const.NotificationNames.discardHideHelp"
     static let helpProviderChanged = "Const.NotificationNames.helpProviderChanged"
     static let bookmarksLoaded = "Const.NotificationNames.bookmarksLoaded"
     static let audioPlaybackStateChanged = "Const.NotificationNames.audioPlaybackStateChanged"

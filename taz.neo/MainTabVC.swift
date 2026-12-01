@@ -16,6 +16,9 @@ class MainTabVC: UITabBarController, UIStyleChangeDelegate , NotificationObservi
   @Default("showHelp")
   var showHelp: Bool
   
+  @Default("tempHideHelp")
+  var tempHideHelp: Bool
+  
   var feederContext: FeederContext?
   var service: IssueOverviewService
   

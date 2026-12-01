@@ -111,12 +111,14 @@ class ContinueReadingController: UIViewController, UIStyleChangeDelegate, CanRot
   func cleanup(){
     guard !isClosing else { return }
     isClosing = true
-    bottomSheet?.cleanup()
-    bottomSheet?.close()
-    bottomSheet = nil
-    removeGestures()
-    finishHandler = nil
-    HelpBusiness.helpButtonAdditionalSheetOffset = 0.0
+    Notification.send(Const.NotificationNames.discardHideHelp)
+    bottomSheet?.close{[weak self] slider in
+      self?.bottomSheet?.cleanup()
+      self?.bottomSheet?.slider.view.removeFromSuperview()
+      self?.bottomSheet = nil
+      self?.removeGestures()
+      self?.finishHandler = nil
+    }
   }
   
   func handleAction(){
@@ -149,6 +151,7 @@ class ContinueReadingController: UIViewController, UIStyleChangeDelegate, CanRot
   }
   
   func setup(additionalHelpOffset: CGFloat = 12.0){
+    Notification.send(Const.NotificationNames.hideHelp)
     let bottomView = declineLabel.superview != nil ? declineLabel : bottomLabel
     pin(bottomView.bottom, to: view.bottom, dist: -padding)
     bottomSheet?.handleColor = .clear
@@ -160,7 +163,6 @@ class ContinueReadingController: UIViewController, UIStyleChangeDelegate, CanRot
     applyStyles()
     self.view.doLayout()
     bottomSheet?.coverage = view.frame.size.height + io
-    HelpBusiness.helpButtonAdditionalSheetOffset = view.frame.size.height + additionalHelpOffset
     self.bottomSheet?.open()
   }
   
@@ -220,6 +222,33 @@ class ContinueReadingController: UIViewController, UIStyleChangeDelegate, CanRot
   }
   
   @discardableResult
+  init(revertBookmarkRemove: Article?,
+       targetVc: UIViewController,
+       bottomOffset: CGFloat? = nil,
+       finishHandler: @escaping (Bool?)->()){
+    super.init(nibName: nil, bundle: nil)
+    padding = 7.0
+    rightPadding = 12.0
+    self.finishHandler = finishHandler
+    bottomSheet = Sheet(slider: self,
+                        into: targetVc,
+                        maxWidth: 190,
+                        sidePadding: padding)
+    topLabel.text = "Lesezeichen entfernt"
+    let revertButton = UILabel()
+    revertButton.contentFont()
+    revertButton.text = "Rückgängig"
+    self.view.addSubview(revertButton)
+    pin(revertButton.top, to: topLabel.bottom, dist: 0.0)
+    pin(revertButton.left, to: view.left, dist: padding)
+    pin(revertButton.right, to: view.right, dist: -padding)
+    pin(revertButton.bottom, to: view.bottom, dist: -padding)
+    setup()
+    bottomSheet?.xButton.isHidden = true
+    setupTouches(targetVc: targetVc)
+  }
+  
+  @discardableResult
   init(title: String,
        text: String,
        confirmText: String,
@@ -245,7 +274,7 @@ class ContinueReadingController: UIViewController, UIStyleChangeDelegate, CanRot
     topLabel.boldContentFont()
     bottomLabel.contentFont()
     setupButtons()
-    setup(additionalHelpOffset: 52.0)
+    setup()
     bottomSheet?.xButton.isHidden = true
     setupTouches(targetVc: targetVc)
   }
@@ -390,6 +419,10 @@ extension TazAppEnvironment {
       if let cpdfVc = topVc as? TazPdfPagesViewController {
         return screenHeight - cpdfVc.toolBar.frame.origin.y
       }
+      if topVc is BookmarkTVC { return 0 }
+//      if false && tabVc.tabBar.isVisible {
+//        return tabVc.view.frame.height - tabVc.tabBar.frame.origin.y
+//      }
     }
     
     if tabVc.tabBar.isVisible == false { return UIWindow.safeInsets.bottom }

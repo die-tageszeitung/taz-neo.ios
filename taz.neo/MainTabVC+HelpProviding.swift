@@ -28,11 +28,20 @@ extension MainTabVC {
     Notification.receive(Const.NotificationNames.helpProviderChanged, observer: self, closure: {[weak self] _ in
       self?.helpProviderChanged()
     })
+    Notification.receive(Const.NotificationNames.hideHelp, observer: self, closure: {[weak self] _ in
+      self?.tempHideHelp = true
+      self?.helpButton.isHidden = true
+    })
+    Notification.receive(Const.NotificationNames.discardHideHelp, observer: self, closure: {[weak self] _ in
+      self?.tempHideHelp = false
+      self?.helpProviderChanged()
+    })
   }
   
   func helpProviderChanged(){
     guard let helpProvider = currentHelpProvider,
           helpProvider.doNotShowHelpInThisAreaAnymore == false,
+          tempHideHelp == false,
           showHelp == true
     else {
       if helpButton.isVoiceOverFocusedElement {
@@ -43,7 +52,9 @@ extension MainTabVC {
     }
     helpButton.badgeValue = helpProvider.newItemsCount
     helpButton.trackingName = helpProvider.trackingName
-    helpButton.showAnimated()
+    onMainAfter(0.5){[weak self] in
+      guard self?.tempHideHelp == false else { return }
+      self?.helpButton.showAnimated() }
   }
   
   func updateHelpButtonBottomConstraint(){

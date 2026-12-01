@@ -283,6 +283,12 @@ class BookmarkTVC: UIViewController, ContextMenuItemPrivider, NotificationObserv
         image: UIImage(systemName: "arrow.trianglehead.2.clockwise.rotate.90")) {[weak self] _ in
           self?.syncBookmarksIfNeeded(syncReason: .manual)
         }
+      let revertAction = UIAction(
+        title: "kürzlich gelöscht (0)",
+        image: UIImage(systemName: "trash")) {[weak self] _ in
+          self?.revertDelete()
+        }
+//      revertAction.attributes = [.disabled]
       let lastSyncInfo = UIAction(
         title: "Letzte Synchronisierung:\n\(BookmarksSyncBusiness.lastBookmarkSyncAgoString)"){_ in }
       lastSyncInfo.attributes = [.disabled]
@@ -306,7 +312,7 @@ class BookmarkTVC: UIViewController, ContextMenuItemPrivider, NotificationObserv
       let syncMenu: UIMenu
       = UIMenu(title: "Synchronisierung",
                options: .displayInline,
-               children: [autoSyncAction, syncAction, lastSyncInfo])
+               children: [autoSyncAction, syncAction, revertAction, lastSyncInfo])
       var menuActions: [UIMenu] = [syncMenu]
       
       if otherActions.count > 0 {
@@ -315,7 +321,16 @@ class BookmarkTVC: UIViewController, ContextMenuItemPrivider, NotificationObserv
       
       return UIMenu(title: "", children: menuActions)
     }
-  } 
+  }
+  
+  private func revertDelete(){
+    ///Show also if user tapped on an article
+    ContinueReadingController(revertBookmarkRemove: Bookmarks.shared.issueInfo?.issue.allArticles.first,
+                              targetVc: self) {[weak self] reverted in
+      self?.log(">>> reverting: \(reverted)")
+    }
+  }
+  
   
   private lazy var headerSyncButton: UIButton = {
     let btn = UIButton()
