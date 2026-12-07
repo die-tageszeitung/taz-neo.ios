@@ -395,19 +395,19 @@ open class FeederContext: DoesLog, NotificationObserving {
             
             ArticleDB.save()
             self.checkStoredFeedsConsistency()
-            log(">>>...publication dates changed, inform UI (if not in background mode)")
+            log("publication dates changed, inform UI (if not in background mode)")
             Notification.send(Const.NotificationNames.publicationDatesChanged)
             BackgroundDownloadService
               .downloadNewIssueOnAppForeground(caller: "Feeder Context Update Status: publicationDatesChanged")
           } else {
-            debug(">>>...publication dates NOT changed")
+            debug("publication dates NOT changed")
           }
           
           if handleSignificantChanges {
             Notification.send(Const.NotificationNames.feedButtonsNeedUpdate)
             Notification.send(Const.NotificationNames.selectedFeedChange)
             Notification.send(Const.NotificationNames.feederChanged)
-            log(">>>...handleSignificantChanges\(locallyIncompleteFeeds.count>0 ? "" : "WARNING locallyIncompleteFeeds is empty!")")
+            log("...handleSignificantChanges\(locallyIncompleteFeeds.count>0 ? "" : "WARNING locallyIncompleteFeeds is empty!")")
             ///locallyIncompleteFeeds should not be empty here, otherwise auto refresh did not work!
           }
           
@@ -450,7 +450,6 @@ open class FeederContext: DoesLog, NotificationObserving {
   }
   
   private func logGqlFeederStats() {
-      log(">>> GqlFeeder Stats")
       for feed in self.gqlFeeder.feeds {
         log(">>> GqlFeed \(feed.name) has \(feed.issueVersions?.count ?? 0) IssueVersions, \(feed.publicationDates?.count ?? 0) PublicationDates (\(feed.publicationDates?.first?.date.short ?? "") - \(feed.publicationDates?.last?.date.short ?? ""))")
       }
@@ -505,12 +504,12 @@ open class FeederContext: DoesLog, NotificationObserving {
   /// complete and consistent publication dates.
   private func checkStoredFeedsConsistency() {
     guard let storedFeeder else {
-      log(">>> storedFeeder not initialized yet!")
+      log("storedFeeder not initialized yet!")
       return
     }
     
     guard !storedFeeder.feeds.isEmpty else {
-      log(">>> no local feeds available => load them")
+      log("no local feeds available => load them")
       return
     }
     
@@ -526,7 +525,7 @@ open class FeederContext: DoesLog, NotificationObserving {
       
       // Podcasts and unknown feeds don't require publication dates.
       if pubDateCount == 0 && feed.type != .podcast && feed.type != .unknown {
-        log(">>> no publicationDates for feed: \(feed.name) available => load them")
+        log("no publicationDates for feed: \(feed.name) available => load them")
         addIncompleteFeed(feed)
         continue
       }
@@ -549,7 +548,7 @@ open class FeederContext: DoesLog, NotificationObserving {
       if pubDateCount != feed.issueCnt {
         changeMessages.append(">>> local PublicationDate Count and Feed Issue Count did not match: \(pubDateCount) != \(feed.issueCnt)"
         )
-        log(">>> ⚠️ WARNING ⚠️ for feed: \(feed.name) PubDates: \(pubDateCount) != Issues: \(feed.issueCnt)")
+        log("⚠️ WARNING ⚠️ for feed: \(feed.name) PubDates: \(pubDateCount) != Issues: \(feed.issueCnt)")
       }
       
       guard !changeMessages.isEmpty else {

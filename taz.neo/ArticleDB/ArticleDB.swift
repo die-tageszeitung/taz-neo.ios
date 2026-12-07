@@ -2810,7 +2810,7 @@ public final class StoredFeed: Feed, StoredObject {
   
   /// Overwrite the persistent values
   public func update(from object: Feed) {
-    log(">>>...update Feed: \(object.name) PubDatesCount:\(object.publicationDates?.count ?? 0)")
+    log("...update Feed: \(object.name) PubDatesCount:\(object.publicationDates?.count ?? 0)")
     self.name = object.name
     self.feeder = object.feeder
     self.cycle = object.cycle
@@ -3081,7 +3081,7 @@ extension StoredIssue {
     // Establish the Core Data relationships.
     for feed in feeds {
       feed.pr.addToIssues(pr)
-      log(">>>> add issue \(date.short) to feed \(feed.name)")
+      log("add issue \(date.short) to feed \(feed.name)")
     }
   }
 }

@@ -112,7 +112,6 @@ class PdfMenuLayout: UICollectionViewFlowLayout, DoesLog {
     let xRight = singleItemWidth + spacing + xLeft
     var prevPageType : PageType?
     ///max header image width!
-    log(">>> page mode singleItemWidth \(singleItemWidth)  collectionView.bounds.width: \(collectionView.bounds.width)")
     
     var currentSection = 0
     for sectionContent in pdfModel.sectionContent {
