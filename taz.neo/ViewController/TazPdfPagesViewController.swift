@@ -601,7 +601,8 @@ open class TazPdfPagesViewController : PdfPagesCollectionVC, ArticleVCdelegate, 
       ///sectionAudio e.g. for bundestalk
       let sectionAudio = self?.sectionAudio()
       self?.toolBar.setToolbar(sectionAudio == nil ? 0 : 1)
-      (self?.sliderContentController as? OldPdfOverviewCollectionVC)?.activeIndex = idx
+      ///**Old:** //(self?.sliderContentController as? NewPdfOverviewCollectionVC)?.activeIndex = idx
+      ///**since 1.8.0 new PDF Slider:** currentPage is set in setHeader in ArticleVcWithPdfInSlider
       self?.slider?.showMenuImage = true
       
       guard let ziv = optionalView as? ZoomedImageView,
@@ -701,7 +702,6 @@ open class TazPdfPagesViewController : PdfPagesCollectionVC, ArticleVCdelegate, 
     childArticleVC.delegate = nil
     childArticleVC.header.onTitle {_ in }
     self.pdfModel = nil
-    (sliderContentController as? OldPdfOverviewCollectionVC)?.cleanup()
     sliderContentController = nil
     slider = nil
     super.releaseOnDisappear()
