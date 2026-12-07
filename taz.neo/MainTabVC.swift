@@ -317,23 +317,23 @@ class MainTabVC: UITabBarController, UIStyleChangeDelegate , NotificationObservi
     }
   }
   
-//  func switchToMasterFeed() {
-//    TazAppEnvironment.selectedFeed
-//    = TazAppEnvironment.storedFeeder?.masterFeed
-//    Notification.send(Const.NotificationNames.feedChange)
-//    Notification.send(Const.NotificationNames.feedButtonsChange)
-//  }
+  func switchToMasterFeed() {
+    TazAppEnvironment.selectedFeed = TazAppEnvironment.masterFeed
+    Notification.send(Const.NotificationNames.selectedFeedChange)
+    Notification.send(Const.NotificationNames.feedButtonsNeedUpdate)
+  }
   
   func gotoArticleInIssue(with data: UniversalLinkOpenIssueData){
-//    guard TazAppEnvironment.selectedFeed?.isMaster == true else {
-//      switchToMasterFeed()
-//      onMainAfter {[weak self] in self?.gotoArticleInIssue(with: data) }
-//      return
-//    }
+    let overlayMessage = "lade Ausgabe vom \(data.issueDate.short)\nBitte haben Sie einen Moment Geduld!"
+    
+    guard TazAppEnvironment.selectedFeed?.isMaster == true else {
+      showLoadingOverlayIfNeeded(message: overlayMessage)
+      switchToMasterFeed()
+      onMainAfter {[weak self] in self?.gotoArticleInIssue(with: data) }
+      return
+    }
     
     log("open issue with date: \(data.issueDate.short) on \(data.articleCID == nil ? "" : "Article: \(data.articleCID!)") \(data.pageID == nil ? "" : "Page with ID: \(data.pageID!)") \(data.sectionCID == nil ? "" : "Section with ID: \(data.sectionCID!)"))")
-    
-    let overlayMessage = "lade Ausgabe vom \(data.issueDate.short)\nBitte haben Sie einen Moment Geduld!"
     
     guard let issue = self.service.issue(at: data.issueDate) else {
       showLoadingOverlayIfNeeded(message: overlayMessage)
