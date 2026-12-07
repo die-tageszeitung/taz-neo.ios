@@ -344,8 +344,6 @@ open class FeederContext: DoesLog, NotificationObserving {
           if let feedToLoadAllPublicationDates,
              let matchingGqlFeed = self.gqlFeeder.feeds.first(where: { $0.name == feedToLoadAllPublicationDates.name }),
              feedToLoadAllPublicationDates.publicationDates?.count ?? 0 > matchingGqlFeed.publicationDates?.count ?? 0 {
-            /// po storedFeeds.map{"\($0.name) : \($0.publicationDates?.count ?? -1) : \($0.firstIssue.short) : \($0.lastIssue.short)" }
-            /// test with: **po self.createFakePubDate(forFeed: storedFeeder!.masterFeed as! StoredFeed)**
             invalidLocalData = true
             log("WARNING invalidLocalData in feed: \(feedToLoadAllPublicationDates.name) has: \(feedToLoadAllPublicationDates.publicationDates?.count ?? 0) publicationDates, server has \(matchingGqlFeed.publicationDates?.count ?? 0) >>> remove invalid publicationDates")
             
@@ -500,15 +498,7 @@ open class FeederContext: DoesLog, NotificationObserving {
       return storedFeed.cycle != gqlFeed.cycle
     }
   }
-  
-  ///Helper to test some invalid data in local database which caused endless reload loops, never seen again
-//  public func createFakePubDate(forFeed feed: StoredFeed) -> StoredPublicationDate {
-//    let new = StoredPublicationDate.new()
-//    new.pr.addToFeeds(feed.pr)
-//    new.date = Date(timeIntervalSince1970: 0)
-//    return new
-//  }
-  
+    
   /// Checks all locally stored feeds for missing or inconsistent publication dates.
   ///
   /// An empty `locallyIncompleteFeeds` array means that all feeds have
