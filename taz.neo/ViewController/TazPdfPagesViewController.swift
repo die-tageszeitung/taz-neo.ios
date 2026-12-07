@@ -696,11 +696,8 @@ open class TazPdfPagesViewController : PdfPagesCollectionVC, ArticleVCdelegate, 
       nModel.images = []
     }
     childArticleVC.releaseOnDisappear()
-//    childArticleVC.sliderContent = nil
     childArticleVC.slider?.cleanup()
-    childArticleVC.slider = nil
-    childArticleVC.delegate = nil
-    childArticleVC.header.onTitle {_ in }
+    childArticleVC.cleanup()
     self.pdfModel = nil
     sliderContentController = nil
     slider = nil
