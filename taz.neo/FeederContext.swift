@@ -48,7 +48,7 @@ open class FeederContext: DoesLog, NotificationObserving {
   public var openedIssue: Issue? {
     didSet {
       if let openedIssue = openedIssue as? StoredIssue,
-         openedIssue.safeDate?.issueKey == getLatestStoredIssue1()?.date.issueKey {
+         openedIssue.safeDate?.issueKey == getLatestStoredIssue()?.date.issueKey {
         UIApplication.shared.applicationIconBadgeNumber = 0
       }
     }
@@ -730,7 +730,7 @@ open class FeederContext: DoesLog, NotificationObserving {
     }
   }
   
-  public func getLatestStoredIssue1() -> StoredIssue? {
+  public func getLatestStoredIssue() -> StoredIssue? {
     guard let masterFeed else {
       error("Stored Feed not found");
       return nil
@@ -765,7 +765,7 @@ open class FeederContext: DoesLog, NotificationObserving {
   
   
   public func needsUpdate(issue: Issue, toShowPdf: Bool = false) -> Bool {
-    if issue.versionLocal2 < issue.versionRemote2 { return true }
+    if issue.versionLocalUnwrapped < issue.versionRemoteUnwrapped { return true }
     var needsUpdate = needsUpdate(issue: issue)
     guard let issueDir = gqlFeeder.issueDir(issue: issue) else { return true }
     if needsUpdate == false && toShowPdf == true {

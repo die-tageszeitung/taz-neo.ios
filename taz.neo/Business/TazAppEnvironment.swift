@@ -693,7 +693,7 @@ extension TazAppEnvironment {
   func playLatestIssue(){
     guard let feederContext = feederContext,
           feederContext.masterFeed != nil,
-          let si = feederContext.getLatestStoredIssue1() else {
+          let si = feederContext.getLatestStoredIssue() else {
       LocalNotifications.notifyOfflineListenNotPossible()
       return
     }
