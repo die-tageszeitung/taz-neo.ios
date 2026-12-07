@@ -202,28 +202,30 @@ extension FeederContext {
       }
     }
   }
+
+  // MARK: - Async download notifications to server (currently unused)
+  /*
   
-//  func markStartDownloadAsyncUNUSED(feed: Feed, issue: Issue, isAutomatically: Bool) async -> (String?, UsTime) {
-//      return await withCheckedContinuation { continuation in
-//          markStartDownload(feed: feed, issue: issue, isAutomatically: isAutomatically) { dlId, time in
-//              continuation.resume(returning: (dlId, time))
-//          }
-//      }
-//  }
+  func markStartDownloadAsync(feed: Feed, issue: Issue, isAutomatically: Bool) async -> (String?, UsTime) {
+      return await withCheckedContinuation { continuation in
+          markStartDownload(feed: feed, issue: issue, isAutomatically: isAutomatically) { dlId, time in
+              continuation.resume(returning: (dlId, time))
+          }
+      }
+  }
 
-  /// uncommented due not in use currently maybe for later use on async change
-//  func markStopDownloadAsync(dlId: String?, tstart: UsTime) async {
-//      guard let dlId = dlId else { return }
-//      return await withCheckedContinuation { continuation in
-//          let nsec = UsTime.now.timeInterval - tstart.timeInterval
-//          log("Sending stop of download to server")
-//          self.gqlFeeder.stopDownload(dlId: dlId, seconds: nsec) { [weak self] _ in
-//              self?.cleanupOldIssues()
-//              continuation.resume()
-//          }
-//      }
-//  }
-
+  func markStopDownloadAsync(dlId: String?, tstart: UsTime) async {
+      guard let dlId = dlId else { return }
+      return await withCheckedContinuation { continuation in
+          let nsec = UsTime.now.timeInterval - tstart.timeInterval
+          log("Sending stop of download to server")
+          self.gqlFeeder.stopDownload(dlId: dlId, seconds: nsec) { [weak self] _ in
+              self?.cleanupOldIssues()
+              continuation.resume()
+          }
+      }
+  }
+   */
   
   ///check is new issue was available since popup should be shown (Step1)
   func didDownload(_ issue: Issue){
