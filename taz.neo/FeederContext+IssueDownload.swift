@@ -128,7 +128,16 @@ extension FeederContext {
             TazAppEnvironment.setDownloadDone(issue.date.ISO8601)
             return
           }
+          let issueUpdateStart = CFAbsoluteTimeGetCurrent()
+          FetchCounter.fetchCount = 0
+          FetchCounter.fetchTime = 0
           issue.update(from: dissue)
+          self.log("""
+issueUpdateTime for issue with date \(dissue.date.short): \(String(format: "%.5f", CFAbsoluteTimeGetCurrent() - issueUpdateStart))s
+fetch time: \(FetchCounter.fetchTime)
+fetch counter: \(FetchCounter.fetchCount)
+                       loadPages: \(loadPages)
+""")
           /// **Set Local Version here because here is the Full Download!**
           issue.versionLocal = issue.versionRemote
           issue.isAudioComplete = withAudio && res.error() == nil
