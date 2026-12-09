@@ -198,6 +198,7 @@ open class ArticleVC: ContentVC, ContextMenuItemPrivider {
         updateAudioInWebview()
       }
       playButton.isHidden = !art.canPlayAudio
+      self.updateVerticalScrollingBehavior()
       self.displayBookmark(art: art)///hide bookmarkbutton for imprint!
       self.debug("on display: \(idx), article \(art.html?.name ?? "-"):\n\(art.title ?? "Unknown Title")")
     } ///eof: onDisplay
@@ -207,6 +208,7 @@ open class ArticleVC: ContentVC, ContextMenuItemPrivider {
     }
     whenLoaded {[weak self] _ in
       Notification.send(Const.NotificationNames.articleLoaded)
+      self?.updateVerticalScrollingBehavior()
       guard let self = self,
             let art = self.articles.valueAt(self.index),
             art.canPlayAudio else { return }

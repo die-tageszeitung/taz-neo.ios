@@ -170,6 +170,12 @@ open class ContentVC: WebPagerVC, IssueInfo, UIStyleChangeDelegate, Notification
   private var articleTextSize: Int
   @Default("multiColumnModeLandscape")
   var multiColumnModeLandscape: Bool
+  
+  /// Updates vertical scrolling depending on whether multicolumn mode is active.
+  func updateVerticalScrollingBehavior() {
+    currentWebView?.scrollView.alwaysBounceVertical = !isMultiColumnMode
+    currentWebView?.scrollView.bounces = !isMultiColumnMode
+  }
 
   ///indicator if multiColumnMode == true & tablet & enough space to display multi columns
   private var isMultiColumnMode = false {
@@ -192,6 +198,7 @@ open class ContentVC: WebPagerVC, IssueInfo, UIStyleChangeDelegate, Notification
         }
         Toast.show("Mehrspaltigkeit nicht verfügbar!<br>Zum Aktivieren der Mehrspaltigkeit \(tip)")
       }
+      updateVerticalScrollingBehavior()
     }
   }
 
