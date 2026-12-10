@@ -226,7 +226,7 @@ class HomeVC: UICollectionViewController, OpenIssueDelegate, NotificationObservi
     wrapper.isHidden = true
     wrapper.accessibilityViewIsModal = true
     Usage.track(Usage.event.dialog.IssueDatePicker)
-
+    
     datePicker.maximumDate = Date()
     
     datePicker.minimumDate = feederContext.selectedFeed?.firstIssue ?? Date()
@@ -265,18 +265,18 @@ class HomeVC: UICollectionViewController, OpenIssueDelegate, NotificationObservi
   
   var carousselFixCenterIndex: Int? {
     guard !isHomeTiles else { return nil }
-      guard let cv = collectionView else { return nil }
-      let visibleCenterX = cv.contentOffset.x + cv.bounds.width / 2
-      let rect = CGRect(origin: cv.contentOffset, size: cv.bounds.size)
-      return cv.collectionViewLayout
-          .layoutAttributesForElements(in: rect)?
-          .filter { $0.representedElementCategory == .cell }
-          .min {
-              abs($0.center.x - visibleCenterX)
-              <
-              abs($1.center.x - visibleCenterX)
-          }?
-          .indexPath.row
+    guard let cv = collectionView else { return nil }
+    let visibleCenterX = cv.contentOffset.x + cv.bounds.width / 2
+    let rect = CGRect(origin: cv.contentOffset, size: cv.bounds.size)
+    return cv.collectionViewLayout
+      .layoutAttributesForElements(in: rect)?
+      .filter { $0.representedElementCategory == .cell }
+      .min {
+        abs($0.center.x - visibleCenterX)
+        <
+          abs($1.center.x - visibleCenterX)
+      }?
+      .indexPath.row
   }
   
   /// Determines whether scrolling to the given index should be animated or immediate.
@@ -303,22 +303,44 @@ class HomeVC: UICollectionViewController, OpenIssueDelegate, NotificationObservi
   
   private var lastKnownSize:CGSize = .zero
   
+  @discardableResult
+  func updateLayoutIfNeeded() -> Bool {
+    let newSize = view.bounds.size
+    
+    guard needsCollectionViewLayoutUpdate || lastKnownSize != newSize else {
+      return false
+    }
+    
+    guard UIApplication.shared.applicationState == .active else {
+      needsCollectionViewLayoutUpdate = true
+      return false
+    }
+    
+    lastKnownSize = newSize
+    needsCollectionViewLayoutUpdate = false
+    
+    updateCollectionViewLayout(
+      newSize,
+      horizontalSizeClass: traitCollection.horizontalSizeClass
+    )
+    
+    collectionView.collectionViewLayout.invalidateLayout()
+    return true
+  }
+  
   override func viewDidLayoutSubviews() {
     super.viewDidLayoutSubviews()
-    let newSize = view.bounds.size
-    guard lastKnownSize != newSize else { return }
-    lastKnownSize = newSize
-    updateCollectionViewLayout(newSize)
-    guard !isHomeTiles else { return }
-    guard let idx = carouselCenterIssueIndex else { return }
-    ///do not make big jumps
-    if let cidx = carousselScrollingCenterIndex,
-       abs(cidx - idx) > 2 { return }
-    onMainAfter {[weak self] in self?.scrollTo(idx, animated: true)  }
+    
+    guard updateLayoutIfNeeded() else { return }
+    guard !isHomeTiles, let idx = carouselCenterIssueIndex else { return }
+    
+    collectionView.layoutIfNeeded()
+    scrollTo(idx, animated: false)
   }
   
   var nextHorizontalSizeClass:UIUserInterfaceSizeClass?
   var initialized = false
+  var needsCollectionViewLayoutUpdate = false
   
   override func willTransition(to newCollection: UITraitCollection, with coordinator: UIViewControllerTransitionCoordinator) {
     nextHorizontalSizeClass = newCollection.horizontalSizeClass
@@ -326,23 +348,50 @@ class HomeVC: UICollectionViewController, OpenIssueDelegate, NotificationObservi
   }
   
   override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
-      super.traitCollectionDidChange(previousTraitCollection)
-      if traitCollection.horizontalSizeClass != previousTraitCollection?.horizontalSizeClass {
-        updateCollectionViewLayout(view.bounds.size)
-      }
+    super.traitCollectionDidChange(previousTraitCollection)
+    
+    guard traitCollection.horizontalSizeClass != previousTraitCollection?.horizontalSizeClass else {
+      return
+    }
+    
+    guard UIApplication.shared.applicationState == .active,
+          view.bounds.size == lastKnownSize else {
+      needsCollectionViewLayoutUpdate = true
+      return
+    }
+    
+    updateCollectionViewLayout(
+      view.bounds.size,
+      horizontalSizeClass: traitCollection.horizontalSizeClass
+    )
+    
+    collectionView.collectionViewLayout.invalidateLayout()
   }
   
-  public override func viewWillTransition(to size: CGSize, with coordinator: UIViewControllerTransitionCoordinator) {
+  public override func viewWillTransition(
+    to size: CGSize,
+    with coordinator: UIViewControllerTransitionCoordinator
+  ) {
     super.viewWillTransition(to: size, with: coordinator)
-    updateCollectionViewLayout(size, horizontalSizeClass: nextHorizontalSizeClass)
-    nextHorizontalSizeClass = nil
+    
+    guard UIApplication.shared.applicationState == .active else {
+      needsCollectionViewLayoutUpdate = true
+      return
+    }
+    
     restoreCarouselCenterIssueIndex = isHomeTiles ? nil : carouselCenterIssueIndex
     isRotating = true
+    
+    updateCollectionViewLayout(size, horizontalSizeClass: nextHorizontalSizeClass)
+    lastKnownSize = size
+    nextHorizontalSizeClass = nil
+    
     coordinator.animate(alongsideTransition: { [weak self] _ in
       self?.restoreCenteredIndexIfNeeded(animated: false, reset: false)
     }) { [weak self] _ in
-      self?.isRotating = false
-      self?.restoreCenteredIndexIfNeeded(animated: true, reset: true)
+      guard let self else { return }
+      self.restoreCenteredIndexIfNeeded(animated: false, reset: true)
+      self.isRotating = false
     }
   }
   
@@ -396,7 +445,7 @@ class HomeVC: UICollectionViewController, OpenIssueDelegate, NotificationObservi
       return
     }
     var elements: [Any] = []
-
+    
     elements.append(viewModeButton as Any)
     if self.feederContext.isAuthenticated == false{
       elements.append(loginButton)
@@ -407,7 +456,7 @@ class HomeVC: UICollectionViewController, OpenIssueDelegate, NotificationObservi
     if isHomeTiles == false {
       elements.append(dateLabel)
     }
-
+    
     let visibleCells = collectionView.visibleCells
     let visibleIndexPaths = visibleCells.compactMap { collectionView.indexPath(for: $0) }
     let sortedIndexPaths = visibleIndexPaths.sorted() // IndexPath Vergleich: section then item
@@ -419,7 +468,7 @@ class HomeVC: UICollectionViewController, OpenIssueDelegate, NotificationObservi
     }
     self.view.accessibilityElements = elements
   }
-    
+  
   override func viewDidDisappear(_ animated: Bool) {
     super.viewDidDisappear(animated)
     openingIssue = nil
@@ -465,7 +514,7 @@ class HomeVC: UICollectionViewController, OpenIssueDelegate, NotificationObservi
     self.collectionView.showsHorizontalScrollIndicator = false
     self.collectionView.backgroundColor = Const.SetColor.HomeBackground.color
     self.collectionView.isAccessibilityElement = false
-
+    
     self.view.insertSubview(blurView, aboveSubview: collectionView)
     self.view.addSubview(blurView)
     self.view.addSubview(statusHeader)
@@ -474,7 +523,7 @@ class HomeVC: UICollectionViewController, OpenIssueDelegate, NotificationObservi
     self.view.addSubview(loginButton)
     self.view.addSubview(bottomItemsWrapper)
     self.view.addSubview(downloadButtonTapArea)
-
+    
     downloadButtonTapArea.pinSize(CGSize(width: 60.0, height: 60.0))
     downloadButtonTapArea.layer.cornerRadius = 30.0
     
@@ -485,7 +534,7 @@ class HomeVC: UICollectionViewController, OpenIssueDelegate, NotificationObservi
     
     pin(loginButton.right, to: self.view.rightGuide(), dist: -9.0)
     pin(loginButton.bottom, to: viewModeButton.bottom)
-
+    
     pin(feedSwitchWrapper.left, to: viewModeButton.left, dist: 10.0)
     pin(feedSwitchWrapper.right, to: self.view.rightGuide(), dist: -9.0, priority: .defaultLow)
     feedSwitchTopConstraint = pin(feedSwitchWrapper.top, to: viewModeButton.bottom, dist: 15.0)
@@ -500,7 +549,7 @@ class HomeVC: UICollectionViewController, OpenIssueDelegate, NotificationObservi
     viewModeButtonTopConstraint = pin(viewModeButton.top,
                                       to: self.view.topGuide(),
                                       dist: headerTopDist(hidden: false))
-
+    
     updateLoginButton()
     updateButtonMenu()
     
@@ -524,7 +573,7 @@ class HomeVC: UICollectionViewController, OpenIssueDelegate, NotificationObservi
       onMainAfter(0.05) {[weak self] in self?.applyLayout() }
       onMain(after: 0.7) {[weak self] in
         guard self?.isHomeTiles == false else { return }
-        ///fix centered issue after change from tiles to carousel 
+        ///fix centered issue after change from tiles to carousel
         guard let idx = self?.carousselScrollingCenterIndex else { return }
         self?.scrollTo(idx, animated: true)
       }
@@ -534,7 +583,7 @@ class HomeVC: UICollectionViewController, OpenIssueDelegate, NotificationObservi
       self?.downloadButtonTapArea.isHidden = (self?.isHomeTiles ?? true)
       self?.updateAccessibilityOrder()
     }
-
+    
     bottomItemsWrapper.isHidden = isHomeTiles
     downloadButtonTapArea.isHidden = isHomeTiles
     bottomItemsWrapper.centerX()
@@ -555,7 +604,7 @@ class HomeVC: UICollectionViewController, OpenIssueDelegate, NotificationObservi
     Notification.receive(Const.NotificationNames.feederChanged, observer: self) {[weak self] _ in
       self?.updateButtonMenu()
     }
-       
+    
     Notification.receive(Const.NotificationNames.selectedFeedChange, observer: self) {[weak self] _ in
       self?.handleFeedChange()
       self?.updateButtonMenu()
@@ -577,7 +626,7 @@ class HomeVC: UICollectionViewController, OpenIssueDelegate, NotificationObservi
       self?.statusHeader.currentStatus = .loadPreview
       guard let service = self?.service,
             let self = self else { return }
-       ///if no changes not reload
+      ///if no changes not reload
       guard service.reloadPublicationDates(refresh: collectionView,
                                            verticalCv: false) else { return }
       if self.isHomeTiles == false {
@@ -618,6 +667,42 @@ class HomeVC: UICollectionViewController, OpenIssueDelegate, NotificationObservi
             let nData = notification.content as? IssueCellData,
             nData.date.date.issueKey == self?.centerIssueDateKey else { return }
       self?.downloadButton.indicator.downloadState = nData.downloadState
+    }
+    
+    Notification.receive(UIApplication.willResignActiveNotification, observer: self) { [weak self] _ in
+      if self?.isHomeTiles == true {
+        self?.restoreCarouselCenterIssueIndex = nil
+        return
+      }
+      
+      self?.restoreCarouselCenterIssueIndex
+      = self?.carouselCenterIssueIndex
+      ?? self?.carousselFixCenterIndex
+    }
+    
+    Notification.receive(UIApplication.didBecomeActiveNotification,
+                         observer: self) { [weak self] _ in
+      guard let self else { return }
+      
+      let restoreIndex
+      = restoreCarouselCenterIssueIndex
+      ?? carouselCenterIssueIndex
+      
+      isRotating = true
+      
+      view.setNeedsLayout()
+      view.layoutIfNeeded()
+      
+      updateLayoutIfNeeded()
+      
+      collectionView.layoutIfNeeded()
+      
+      if !isHomeTiles, let index = restoreIndex {
+        scrollTo(index, animated: false)
+      }
+      
+      restoreCarouselCenterIssueIndex = nil
+      isRotating = false
     }
     
     updateLoginButton()
@@ -668,6 +753,7 @@ class HomeVC: UICollectionViewController, OpenIssueDelegate, NotificationObservi
   private var lastContentOffset: CGFloat = 0
   
   override func scrollViewDidScroll(_ scrollView: UIScrollView) {
+    guard UIApplication.shared.applicationState == .active else { return }
     if isRotating { return }
     if isHomeTiles {
       let offsetY = scrollView.contentOffset.y
@@ -690,7 +776,7 @@ class HomeVC: UICollectionViewController, OpenIssueDelegate, NotificationObservi
     guard reset else { return }
     restoreCarouselCenterIssueIndex = nil
   }
-     
+  
   override func scrollViewDidEndDecelerating(_ scrollView: UIScrollView) {
     guard isHomeTiles == false else { return }
     bottomItemsWrapper.isUserInteractionEnabled = true
@@ -715,6 +801,7 @@ class HomeVC: UICollectionViewController, OpenIssueDelegate, NotificationObservi
       didShowNoIssuesError = true
       return
     }
+    guard UIApplication.shared.applicationState == .active else { return }
     let animated = animated ?? shouldScrollAnimatedTo(index)
     debug("scroll to index: \(index) animated: \(animated)")
     updateBottomWrapper(for: index)
@@ -767,12 +854,12 @@ class HomeVC: UICollectionViewController, OpenIssueDelegate, NotificationObservi
       self?.isFacsimile.toggle()  }
     
     appViewAction.accessibilityHint = isFacsimile
-        ? "Zur mobilen Ansicht wechseln. Empfohlen für VoiceOver."
-        : "Mobile Ansicht aktiviert. Für VoiceOver empfohlen."
-
+    ? "Zur mobilen Ansicht wechseln. Empfohlen für VoiceOver."
+    : "Mobile Ansicht aktiviert. Für VoiceOver empfohlen."
+    
     newspaperAction.accessibilityHint = isFacsimile
-        ? "Zeitungsansicht aktiviert. Für VoiceOver empfehlen wir jedoch die mobile Ansicht."
-        : "Zur Zeitungsansicht wechseln."
+    ? "Zeitungsansicht aktiviert. Für VoiceOver empfehlen wir jedoch die mobile Ansicht."
+    : "Zur Zeitungsansicht wechseln."
     
     //Ansicht, Anzeige, Lesemodus
     let viewGroup = UIMenu(title: "Ansicht", options: .displayInline, children: [appViewAction, newspaperAction])
@@ -797,11 +884,11 @@ class HomeVC: UICollectionViewController, OpenIssueDelegate, NotificationObservi
     }
     
     tileAction.accessibilityHint = isHomeTiles
-        ? "Kachelansicht aktiviert. Für VoiceOver empfehlen wir die Karussellansicht."
-        : "Zur Kachelansicht wechseln."
+    ? "Kachelansicht aktiviert. Für VoiceOver empfehlen wir die Karussellansicht."
+    : "Zur Kachelansicht wechseln."
     carouselAction.accessibilityHint = isHomeTiles
-        ? "Zur für VoiceOver optimierten Karussellansicht wechseln."
-        : "Karussellansicht aktiviert. Für VoiceOver optimiert."
+    ? "Zur für VoiceOver optimierten Karussellansicht wechseln."
+    : "Karussellansicht aktiviert. Für VoiceOver optimiert."
     
     // Anordnung, Darstellungsform
     let layoutGroup = UIMenu(title: "Anordnung", options: .displayInline, children: [carouselAction, tileAction])
@@ -872,7 +959,7 @@ extension HomeVC {
     ? updateGridSize(newSize ?? view.frame.size)
     : updateCarouselSize(newSize ?? view.frame.size, horizontalSizeClass: horizontalSizeClass)
   }
-
+  
   private func updateGridSize(_ newSize:CGSize){
     //Calculate Cell Sizes...display 2...6 columns depending on device and Orientation
     //On Phone onle Portrait is enables, so it displays on every phone only 2 columns
