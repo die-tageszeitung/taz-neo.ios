@@ -423,31 +423,14 @@ open class TazPdfPagesViewController : PdfPagesCollectionVC, ArticleVCdelegate, 
       }
       guard let newIndex = pdfModel?.currentPage else { return }
       self.collectionView.scrollToIndex(newIndex)
+      onMainAfter(0.5) {[weak self] in
+        self?.collectionView.callPendingDisplayIfNeeded()
+      }
       Usage.track(Usage.event.drawer.action_tap.Page)
       if navigationController?.viewControllers.last != self {
         _ = navigationController?.popToViewController(self, animated: true)
       }
     }
-    
-    onDisplay { [weak self]  (idx, _) in
-      let isFromScroll = true
-      if let issue = self?.issue, idx > 0 || isFromScroll {
-        issue.setLastRead(content: nil, pageIndex: idx, scrollPosition: nil)
-      }
-      if let pi = self?.pdfModel?.item(atIndex:idx) as? ZoomedPdfPageImage,
-         let issueDate = self?.issue.date.ISO8601,
-         let page = pi.pageReference,
-         let adIdList = page.adIdList {
-        for adIdentifier in adIdList {
-          Usage.track(Usage.event.advertisement.pageAdShown
-                      , name: "\(issueDate)/Seite \(page.pagina ?? "\(idx)")/\(adIdentifier)")
-
-        }
-      }
-      self?.updateSlider(for: idx)
-      self?.updateAudioButtons()
-    }
-    
     setupToolbar()
     if let sliderContentController = sliderContentController {
       setupSlider(sliderContent: sliderContentController)
@@ -597,7 +580,24 @@ open class TazPdfPagesViewController : PdfPagesCollectionVC, ArticleVCdelegate, 
   // MARK: - setupViewProvider
   open override func setupViewProvider(){
     super.setupViewProvider()
+    updateMenuItems()
     onDisplay { [weak self] (idx, optionalView) in
+      /// set last read
+      self?.issue.setLastRead(content: nil, pageIndex: idx, scrollPosition: nil)
+      /// track
+      if let pi = self?.pdfModel?.item(atIndex:idx) as? ZoomedPdfPageImage,
+         let issueDate = self?.issue.date.ISO8601,
+         let page = pi.pageReference,
+         let adIdList = page.adIdList {
+        for adIdentifier in adIdList {
+          Usage.track(Usage.event.advertisement.pageAdShown
+                      , name: "\(issueDate)/Seite \(page.pagina ?? "\(idx)")/\(adIdentifier)")
+
+        }
+      }
+      self?.updateSlider(for: idx)
+      self?.updateAudioButtons()
+      
       ///sectionAudio e.g. for bundestalk
       let sectionAudio = self?.sectionAudio()
       self?.toolBar.setToolbar(sectionAudio == nil ? 0 : 1)
@@ -628,8 +628,6 @@ open class TazPdfPagesViewController : PdfPagesCollectionVC, ArticleVCdelegate, 
           return
         }
         self?.toolBar.show(show:!zoomedIn, animated: true)
-        #warning("Did not work on initial PAGE!!!")
-        self?.slider?.showMenuImage = zoomedIn
       }
       self?.toolBar.show(show:true, animated: true)
     }
