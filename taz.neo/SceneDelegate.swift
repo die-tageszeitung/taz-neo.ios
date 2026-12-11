@@ -58,13 +58,14 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
   }
   
   func applyInterfaceStyleGlobally() {
-      UIApplication.shared.connectedScenes
-          .compactMap { $0 as? UIWindowScene }
-          .flatMap { $0.windows }
-          .forEach {
-              $0.overrideUserInterfaceStyle =
-                  Defaults.singleton["colorMode"] == "dark" ? .dark : .light
-          }
+    UIWindow.activeKeyWindow?.apply(colorMode: Defaults.colorMode)
+//    let colorMode = Defaults.colorMode
+//    UIApplication.shared.connectedScenes
+//      .compactMap { $0 as? UIWindowScene }
+//      .flatMap { $0.windows }
+//      .forEach {
+//        $0.apply(colorMode: colorMode)
+//      }
   }
   
   func scene(

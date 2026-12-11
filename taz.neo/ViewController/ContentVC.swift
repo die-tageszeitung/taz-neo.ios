@@ -293,11 +293,9 @@ open class ContentVC: WebPagerVC, IssueInfo, UIStyleChangeDelegate, Notification
   public func writeTazApiCss(topMargin: CGFloat? = nil,
                              bottomMargin: CGFloat? = nil, callback: (()->())? = nil) {
     let bottomMargin = bottomMargin ?? Self.bottomMargin
-    let dfl = Defaults.singleton
-    let colorMode = dfl["colorMode"]
-    let textAlign = dfl["textAlign"] ?? "initial"
+    let textAlign = Defaults.singleton["textAlign"] ?? "initial"
     var colorModeImport: String = ""
-    if colorMode == "dark" { colorModeImport = "@import \"themeNight.css\", screen;" }
+    if Defaults.darkMode { colorModeImport = "@import \"themeNight.css\", screen;" }
     let cssContent = """
       \(colorModeImport)
 
@@ -533,7 +531,7 @@ open class ContentVC: WebPagerVC, IssueInfo, UIStyleChangeDelegate, Notification
   public static func dynamicStyles() -> [String:String] {
     var css: [String:String] = [:]
     let dfl = Defaults.singleton
-    css["colorTheme"] = dfl["colorMode"] == "dark" ? "dark" : "light"
+    css["colorTheme"] = Defaults.darkMode ? "dark" : "light"
     css["textAlign"] = dfl["textAlign"]
     css["fontSize"] = dfl["articleTextSize"]
     css["columnSize"] = dfl["articleColumnPercentageWidth"]

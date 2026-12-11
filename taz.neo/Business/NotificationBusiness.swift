@@ -53,33 +53,37 @@ public final class NotificationBusiness: DoesLog {
   var soundSetting: UNNotificationSetting?
   var alertSetting: UNNotificationSetting?
   
+  
   /// Asynchronously checks the notification settings against system settings.
   /// - Parameter finished: A closure called after the check is complete.
   func checkNotificationStatus(finished: (()->())? = nil) {
-    let notifCenter = UNUserNotificationCenter.current()
-    notifCenter.getNotificationSettings { [weak self] (settings) in
-      guard let self = self else { return }
-      
-      self.systemNotificationsStatus = settings.authorizationStatus
-      
-      // If the authorization status is not determined, it may allow silent notifications.
-      if settings.authorizationStatus == .notDetermined {
-        self.updateSettingsDetailText()
-        finished?()
-        return
+    onThread {
+      let notifCenter = UNUserNotificationCenter.current()
+      notifCenter.getNotificationSettings { [weak self] (settings) in
+        guard let self = self else { return }
+        
+        self.systemNotificationsStatus = settings.authorizationStatus
+        onMain {
+          // If the authorization status is not determined, it may allow silent notifications.
+          if settings.authorizationStatus == .notDetermined {
+            self.updateSettingsDetailText()
+            finished?()
+            return
+          }
+          
+          // Store notification settings
+          self.alertStyle = settings.alertStyle
+          self.notificationCenterSetting = settings.notificationCenterSetting
+          self.lockScreenSetting = settings.lockScreenSetting
+          self.criticalAlertSetting = settings.criticalAlertSetting
+          self.badgeSetting = settings.badgeSetting
+          self.soundSetting = settings.soundSetting
+          self.alertSetting = settings.alertSetting
+          
+          self.updateSettingsDetailText()
+          finished?()
+        }
       }
-      
-      // Store notification settings
-      self.alertStyle = settings.alertStyle
-      self.notificationCenterSetting = settings.notificationCenterSetting
-      self.lockScreenSetting = settings.lockScreenSetting
-      self.criticalAlertSetting = settings.criticalAlertSetting
-      self.badgeSetting = settings.badgeSetting
-      self.soundSetting = settings.soundSetting
-      self.alertSetting = settings.alertSetting
-      
-      self.updateSettingsDetailText()
-      finished?()
     }
   }
   
@@ -99,7 +103,7 @@ public final class NotificationBusiness: DoesLog {
   // Flags and attributes for settings detail text
   var settingsDetailTextAlert: Bool = true
   var settingsLink: Bool = true
-  var settingsDetailText: NSMutableAttributedString = NSMutableAttributedString(string: "")
+  var settingsDetailText: NSMutableAttributedString = NSMutableAttributedString(string: "  ")
   
   /// Updates the detailed text displayed in the settings.
   func updateSettingsDetailText() {
@@ -137,7 +141,7 @@ public final class NotificationBusiness: DoesLog {
     let itemsText = items.joined(separator: ", ", lastSeparator: " und ")
     
     settingsDetailText = NSMutableAttributedString(string: "\nDie Mitteilungseinstellungen für die \(App.shortName) App lassen derzeit keine \(itemsText) zu.\(bannerAdditionalText)\nTippen Sie hier, um zu den Systemeinstellungen für die taz App zu gelangen und diese anzupassen.")
-    settingsDetailText.addAttribute(.underlineStyle, value: NSUnderlineStyle.single.rawValue, range: NSRange(location: 5, length: 25))
+    settingsDetailText.addAttribute(.underlineStyle, value: NSUnderlineStyle.single.rawValue, range: NSRange(location: 5, length: 24))
   }
   
   /// Handles the failure of opening the system settings.

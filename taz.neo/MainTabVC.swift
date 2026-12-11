@@ -73,6 +73,12 @@ class MainTabVC: UITabBarController, UIStyleChangeDelegate , NotificationObservi
   }
   
   private func updateTraitOverrides() {
+    if #available(iOS 17.0, *),
+       Defaults.colorMode == .system {
+      UIWindow.activeKeyWindow?.overrideUserInterfaceStyle = .unspecified
+      Notification.send(globalStylesChangedNotification)
+    }
+
     guard #available(iOS 18.0, *),
           Device.isIpad else { return }
     // Update the current size class to display original design
@@ -149,6 +155,14 @@ class MainTabVC: UITabBarController, UIStyleChangeDelegate , NotificationObservi
     registerForStyleUpdates()
     Notification.receive(Const.NotificationNames.authenticationSucceeded, observer: self) { [weak self] notif in
       self?.authenticationSucceededCheckReload(alertMessage: (notif.content as? String))
+    }
+    
+    if #available(iOS 17.0, *) {
+      registerForTraitChanges([UITraitUserInterfaceStyle.self]) {
+        (self: Self, previousTraitCollection: UITraitCollection) in
+        guard Defaults.colorMode == .system else { return }
+        Notification.send(globalStylesChangedNotification)
+      }
     }
     
     Notification.receive(Const.NotificationNames.searchSelectedText, observer: self) { [weak self] notif in

@@ -82,8 +82,10 @@ class TextSettingsVC: UIViewController, UIStyleChangeDelegate {
   }
   
   private func updateDayNightButtons(){
-    self.textSettings.nightModeButton.buttonView.isActivated = Defaults.darkMode
-    self.textSettings.dayModeButton.buttonView.isActivated = !Defaults.darkMode
+    let colorMode = Defaults.colorMode
+    self.textSettings.nightModeButton.buttonView.isActivated = colorMode == .dark
+    self.textSettings.dayModeButton.buttonView.isActivated = colorMode == .light
+    self.textSettings.systemModeButton.buttonView.isActivated = colorMode == .system
   }
   
   private func updateColumnModeButtons(){
@@ -208,13 +210,19 @@ class TextSettingsVC: UIViewController, UIStyleChangeDelegate {
    
     textSettings.dayModeButton.onPress { [weak self] _ in
       guard let self = self else { return }
-      Defaults.darkMode = false
+      Defaults.colorMode = .light
+      self.updateDayNightButtons()
+    }
+
+    textSettings.systemModeButton.onPress {[weak self] _ in
+      guard let self = self else { return }
+      Defaults.colorMode = .system
       self.updateDayNightButtons()
     }
     
     textSettings.nightModeButton.onPress {[weak self] _ in
       guard let self = self else { return }
-      Defaults.darkMode = true
+      Defaults.colorMode = .dark
       self.updateDayNightButtons()
     }
   }
@@ -319,6 +327,13 @@ class TextSettingsView: UIView {
     btn.buttonView.label.contentFont(size: 9.4)
     return btn
   }()
+  public lazy var systemModeButton : Button<ImageLabelView> = {
+    let btn = Button<ImageLabelView>()
+    btn.buttonView.name = "system-mode"
+    btn.buttonView.text = "wie System"
+    btn.buttonView.label.contentFont(size: 9.4)
+    return btn
+  }()
   public lazy var nightModeButton : Button<ImageLabelView> = {
     let btn = Button<ImageLabelView>()
     btn.buttonView.name = "dark-mode"
@@ -406,7 +421,7 @@ class TextSettingsView: UIView {
   }()
     
   public var textSizeLabel = UILabel("Textgröße")
-  public var dayNightLabel = UILabel("Tag- und Nachtmodus")
+  public var dayNightLabel = UILabel("Erscheinungsbild")
   public var scrollingModeLabel = UILabel("Artikeldarstellung")
   public var settingsLabel = UILabel("Weitere Einstellungen")
   public var textAlignLabel = UILabel("Textausrichtung")
@@ -526,7 +541,7 @@ class TextSettingsView: UIView {
       sizeStack.addArrangedSubview(v)
     }
     
-    for v in [dayModeButton, nightModeButton] {
+    for v in [dayModeButton, systemModeButton, nightModeButton] {
       colorModeStack.addArrangedSubview(v)
     }
     
@@ -605,6 +620,7 @@ class TextSettingsView: UIView {
      largeAButton.buttonView,
      fontScaleButton.buttonView,
      dayModeButton.buttonView,
+     systemModeButton.buttonView,
      nightModeButton.buttonView,
      defaultScrollingButton.buttonView,
      horizontalScrollingButton.buttonView,

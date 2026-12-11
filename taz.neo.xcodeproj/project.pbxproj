@@ -151,6 +151,12 @@
 		779EF0D02A03A16200D6A626 /* InfoToaster.swift in Sources */ = {isa = PBXBuildFile; fileRef = 779EF0CF2A03A16200D6A626 /* InfoToaster.swift */; };
 		77A214C425D2B68F00A7C41B /* AppOverlay.swift in Sources */ = {isa = PBXBuildFile; fileRef = 77A214C325D2B68F00A7C41B /* AppOverlay.swift */; };
 		77A63BDF2AD8271A0047DF5A /* NewInfoToast.swift in Sources */ = {isa = PBXBuildFile; fileRef = 77A63BDE2AD8271A0047DF5A /* NewInfoToast.swift */; };
+		77A7EE5930CBDFF200D8397D /* SettingsVC+ColorModeSelection.swift in Sources */ = {isa = PBXBuildFile; fileRef = 77A7EE5830CBDFE600D8397D /* SettingsVC+ColorModeSelection.swift */; };
+		77A7EE5A30CBDFF200D8397D /* SettingsVC+ColorModeSelection.swift in Sources */ = {isa = PBXBuildFile; fileRef = 77A7EE5830CBDFE600D8397D /* SettingsVC+ColorModeSelection.swift */; };
+		77A7EE5C30CBE0DE00D8397D /* SettingsVC+FilterSelection.swift in Sources */ = {isa = PBXBuildFile; fileRef = 77A7EE5B30CBE0D700D8397D /* SettingsVC+FilterSelection.swift */; };
+		77A7EE5D30CBE0DE00D8397D /* SettingsVC+FilterSelection.swift in Sources */ = {isa = PBXBuildFile; fileRef = 77A7EE5B30CBE0D700D8397D /* SettingsVC+FilterSelection.swift */; };
+		77A7EE5F30CBE10D00D8397D /* PropertyWrapper.swift in Sources */ = {isa = PBXBuildFile; fileRef = 77A7EE5E30CBE10600D8397D /* PropertyWrapper.swift */; };
+		77A7EE6030CBE10D00D8397D /* PropertyWrapper.swift in Sources */ = {isa = PBXBuildFile; fileRef = 77A7EE5E30CBE10600D8397D /* PropertyWrapper.swift */; };
 		77AB6B052A02653000C42712 /* NotificationsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 77AB6B042A02653000C42712 /* NotificationsView.swift */; };
 		77ABEEC22D3AE73F00D0F063 /* PdfGenerationService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 77ABEEC12D3AE73400D0F063 /* PdfGenerationService.swift */; };
 		77ABEEC32D3AE73F00D0F063 /* PdfGenerationService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 77ABEEC12D3AE73400D0F063 /* PdfGenerationService.swift */; };
@@ -511,6 +517,9 @@
 		779EF0CF2A03A16200D6A626 /* InfoToaster.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InfoToaster.swift; sourceTree = "<group>"; };
 		77A214C325D2B68F00A7C41B /* AppOverlay.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppOverlay.swift; sourceTree = "<group>"; };
 		77A63BDE2AD8271A0047DF5A /* NewInfoToast.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NewInfoToast.swift; sourceTree = "<group>"; };
+		77A7EE5830CBDFE600D8397D /* SettingsVC+ColorModeSelection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "SettingsVC+ColorModeSelection.swift"; sourceTree = "<group>"; };
+		77A7EE5B30CBE0D700D8397D /* SettingsVC+FilterSelection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "SettingsVC+FilterSelection.swift"; sourceTree = "<group>"; };
+		77A7EE5E30CBE10600D8397D /* PropertyWrapper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PropertyWrapper.swift; sourceTree = "<group>"; };
 		77AB6B042A02653000C42712 /* NotificationsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationsView.swift; sourceTree = "<group>"; };
 		77ABEEC12D3AE73400D0F063 /* PdfGenerationService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PdfGenerationService.swift; sourceTree = "<group>"; };
 		77B12E442E8EB9360049D2E4 /* HomeVC+HelpProviding.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "HomeVC+HelpProviding.swift"; sourceTree = "<group>"; };
@@ -778,6 +787,7 @@
 		77CB2D1D2A8148C800021804 /* Helper */ = {
 			isa = PBXGroup;
 			children = (
+				77A7EE5E30CBE10600D8397D /* PropertyWrapper.swift */,
 				770B39D130936E91006F6A6E /* UIViewController+CustomBackButton.swift */,
 				77ABEEC12D3AE73400D0F063 /* PdfGenerationService.swift */,
 				777607EC2CE6503D0023D3EF /* ArticleExportDialogue.swift */,
@@ -900,6 +910,8 @@
 				77499E122EA582BF00BC9A33 /* TazPdfPagesViewController+HelpProviding.swift */,
 				779DE96026FA3D790056187B /* SettingsVC.swift */,
 				770B39CE309365F1006F6A6E /* SettingsVC+ChildVcSelection.swift */,
+				77A7EE5B30CBE0D700D8397D /* SettingsVC+FilterSelection.swift */,
+				77A7EE5830CBDFE600D8397D /* SettingsVC+ColorModeSelection.swift */,
 				77AB6B042A02653000C42712 /* NotificationsView.swift */,
 				777B3C012FE2E1B000A88BCD /* IconLabelButton.swift */,
 				77296899300E65DE00267550 /* PdfMenuLayout.swift */,
@@ -1372,6 +1384,7 @@
 				AE51317F2AFBCADB002289E8 /* OfflineAlert.swift in Sources */,
 				AE5131802AFBCADB002289E8 /* ArticlePlayerUI.swift in Sources */,
 				AE5131812AFBCADB002289E8 /* UIAlertAction+Extension.swift in Sources */,
+				77A7EE5C30CBE0DE00D8397D /* SettingsVC+FilterSelection.swift in Sources */,
 				AE5131832AFBCADB002289E8 /* Rating.swift in Sources */,
 				AE5131842AFBCADB002289E8 /* ArticleDB.xcdatamodeld in Sources */,
 				77E6E9B02CF8814100430B83 /* Bookmarks+ModelExtensions.swift in Sources */,
@@ -1492,6 +1505,7 @@
 				777B3C022FE2E1B000A88BCD /* IconLabelButton.swift in Sources */,
 				77D1B4FC2CF9C2BE004CF5FC /* UIViewController+Active.swift in Sources */,
 				AE5131C72AFBCADB002289E8 /* ContentVC.swift in Sources */,
+				77A7EE5F30CBE10D00D8397D /* PropertyWrapper.swift in Sources */,
 				AE5131C82AFBCADB002289E8 /* ColorTests.swift in Sources */,
 				AE5131C92AFBCADB002289E8 /* PwForgotController.swift in Sources */,
 				AE5131CA2AFBCADB002289E8 /* KeyboardToolbarForText.swift in Sources */,
@@ -1516,6 +1530,7 @@
 				AE5131D72AFBCADB002289E8 /* PushNotification.Payload+Extension.swift in Sources */,
 				AE5131D82AFBCADB002289E8 /* HeaderView.swift in Sources */,
 				AE5131D92AFBCADB002289E8 /* ArticleDBVersionChanges.swift in Sources */,
+				77A7EE5930CBDFF200D8397D /* SettingsVC+ColorModeSelection.swift in Sources */,
 			);
 		};
 		AEBAF560219ACD1900566205 /* Sources */ = {
@@ -1571,6 +1586,7 @@
 				4D308ED6283404C700529592 /* GqlFeederSearch.swift in Sources */,
 				7772D5632DDF604E00A930C5 /* BackgroundDownloadService+FinishedCallback.swift in Sources */,
 				777DF43C2DDC968E002966E9 /* BackgroundDownloadService+AppRestart.swift in Sources */,
+				77A7EE6030CBE10D00D8397D /* PropertyWrapper.swift in Sources */,
 				00E3D2A524E68F3300AE075A /* TrialSubscriptionView.swift in Sources */,
 				7717EF5A2EA29C7B00CB9646 /* GqlFeeder+UserData.swift in Sources */,
 				7767460B2E9D292500A60883 /* NewContentTableVC+HelpProviding.swift in Sources */,
@@ -1586,6 +1602,7 @@
 				773500B92A1C0B7E00678647 /* IssueCollectionViewActions.swift in Sources */,
 				77AB6B052A02653000C42712 /* NotificationsView.swift in Sources */,
 				777DF4422DDC9708002966E9 /* BackgroundDownloadService+Helper.swift in Sources */,
+				77A7EE5A30CBDFF200D8397D /* SettingsVC+ColorModeSelection.swift in Sources */,
 				77129FFE2C21DB2600EB5C55 /* MarketingContainerWrapperView.swift in Sources */,
 				77E6E9A02CF8524E00430B83 /* BookmarksCell.swift in Sources */,
 				77E181902FEC196B001E46DD /* PdfPageCell.swift in Sources */,
@@ -1620,6 +1637,7 @@
 				7732842A274F9F5B00B08535 /* TazCustomized.swift in Sources */,
 				774BBAFB2A821DAC0017039D /* FeederContext+AppUpdate.swift in Sources */,
 				00E3D2A924E68F5500AE075A /* PwForgottView.swift in Sources */,
+				77A7EE5D30CBE0DE00D8397D /* SettingsVC+FilterSelection.swift in Sources */,
 				773B2A182E9804D7001DB64B /* SectionVC+HelpProviding.swift in Sources */,
 				77DEFD7F2E37CC6B0009CA87 /* ContinueReadingController.swift in Sources */,
 				774C27442BA05A7C00835BB9 /* Tom.swift in Sources */,

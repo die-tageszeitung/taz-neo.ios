@@ -9,27 +9,33 @@
 import UIKit
 import NorthLib
 
+extension UIWindow {
+  func apply(colorMode: ColorMode){
+    switch colorMode {
+      case .light: overrideUserInterfaceStyle = .light
+      case .dark: overrideUserInterfaceStyle = .dark
+      case .system: overrideUserInterfaceStyle = .unspecified
+    }
+  }
+}
 
 extension Defaults{
-  
-  private static var tDarkMode:Bool?
-  
-  static var darkMode : Bool {
+  static var colorMode: ColorMode {
     get {
-      if let tmp = tDarkMode {
-        return tmp }
-      return Defaults.singleton["colorMode"] == "dark" }
+      ColorMode(rawValue: Defaults.singleton["colorMode"] ?? "") ?? .light
+    }
     set {
-      ///only update if changed
-      if darkMode == newValue || tDarkMode == newValue { return }
-      tDarkMode = newValue
-      Defaults.singleton["colorMode"] = newValue ? "dark" : nil
-      //      Defaults.singleton.
-      //Use Trait Collection for Change
-      UIWindow.activeKeyWindow?.overrideUserInterfaceStyle = newValue ? .dark : .light
-      /// Some (Article/HTML/CSS) iOS 13+ need also this Info
+      guard colorMode != newValue else { return }
+      
+      Defaults.singleton["colorMode"] = newValue.rawValue
+      UIWindow.activeKeyWindow?.apply(colorMode: newValue)
       Notification.send(globalStylesChangedNotification)
     }
+  }
+  
+  /// The currently active appearance, independent of the selected preference.
+  static var darkMode: Bool {
+    UIWindow.activeKeyWindow?.traitCollection.userInterfaceStyle == .dark
   }
   
   private static var tmpLastKnownPushToken:String?

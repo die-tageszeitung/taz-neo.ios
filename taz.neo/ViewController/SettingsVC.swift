@@ -150,6 +150,8 @@ open class SettingsVC: UIViewController, UIStyleChangeDelegate, NotificationObse
   
   var feederContext: FeederContext
   
+  var storageDetails: String = ""
+  
   /// factory to create images for cells accessory view; attend every cell needs its own image!
   var webviewImage: UIImageView {
     get {
@@ -322,8 +324,7 @@ open class SettingsVC: UIViewController, UIStyleChangeDelegate, NotificationObse
                   isDestructive: true,
                   tapHandler: {[weak self] in self?.requestDeleteAllIssues()} )
   ///notifications, mitteilungen
-  var notificationsCell: NotificationsSettingsCell {
-    
+  lazy var notificationsCell: NotificationsSettingsCell = {
     let cell = NotificationsSettingsCell(
       toggleWithText: "Mitteilungen erlauben".lowerIfTaz,
       detailText: NotificationBusiness.sharedInstance.settingsDetailText,
@@ -334,17 +335,9 @@ open class SettingsVC: UIViewController, UIStyleChangeDelegate, NotificationObse
         NotificationBusiness.sharedInstance.updateSettingsDetailText()
         self?.refreshAndReload()
     })
-    
-    if NotificationBusiness.sharedInstance.settingsDetailTextAlert {
-      cell.detailLabelTextColor = .red
-      cell.applyStyles()
-      (cell.customAccessoryView as? UISwitch)?.onTintColor = UIColor(white: 0.6, alpha: 1.0)
-    }
-    if NotificationBusiness.sharedInstance.settingsLink {
-      cell.tapHandler = { NotificationBusiness.sharedInstance.openAppInSystemSettings() }
-    }
+    cell.refresh()
     return cell
-  }
+  }()
   
   lazy var specialArticleNotificationCell: XSettingsCell
   = XSettingsCell(toggleWithText: "Besonderer Artikel",
@@ -375,10 +368,6 @@ open class SettingsVC: UIViewController, UIStyleChangeDelegate, NotificationObse
                   detailText: "Zoom in PDF",
                   initialValue: doubleTapToZoomPdf,
                   onChange: {[weak self] newValue in self?.doubleTapToZoomPdf = newValue })
-  lazy var darkmodeSettingsCell: XSettingsCell
-  = XSettingsCell(toggleWithText: "Nachtmodus",
-                  initialValue: Defaults.darkMode,
-                  onChange: { newValue in Defaults.darkMode = newValue })
   ///hilfe
   lazy var onboardingCell: XSettingsCell
   = XSettingsCell(text: "Erste Schritte",
@@ -558,6 +547,13 @@ open class SettingsVC: UIViewController, UIStyleChangeDelegate, NotificationObse
       self?.showFilterSelection()
   })
   
+  lazy var colorModeCell = XSettingsSelectionCell(
+    text: "Erscheinungsbild",
+    value: Defaults.colorMode.longTitle,
+    tapHandler: { [weak self] in
+      self?.showColorModeSelection()
+  })
+  
   lazy var contentChangeSettingCellALPHA: XSettingsCell
   = XSettingsCell(toggleWithText: "Zeige Toolbar bei Artikelwechsel",
                   detailText: "Alpha Feature",
@@ -587,7 +583,8 @@ open class SettingsVC: UIViewController, UIStyleChangeDelegate, NotificationObse
     
     let longTap = UILongPressGestureRecognizer(target: self, action: #selector(handleLongTap(sender:)))
     tv.addGestureRecognizer(longTap)
-    
+    tv.rowHeight = UITableView.automaticDimension
+    tv.estimatedRowHeight =  UITableView.automaticDimension
     tv.tableFooterView = footer
     tv.bounces = true
     return tv
@@ -648,6 +645,7 @@ open class SettingsVC: UIViewController, UIStyleChangeDelegate, NotificationObse
   }
   
   public override func viewWillAppear(_ animated: Bool) {
+    updateStorageDetails()
     super.viewWillAppear(animated)
     navigationController?.isNavigationBarHidden = true
   }
@@ -678,18 +676,18 @@ extension SettingsVC {
   
   func checkNotifications(){
     NotificationBusiness.sharedInstance.checkNotificationStatus {
-      onMain {[weak self] in
-        self?.refreshAndReload()
-      }
+      onMain { [weak self] in
+        guard let self else { return }
+        self.notificationsCell.refresh()
+        if let indexPath = self.settingsTable.indexPath(for: self.notificationsCell) {
+          self.settingsTable.reloadRows(at: [indexPath], with: .none)
+        }
+       }
     }
   }
   
   public func applyStyles() {
     settingsTable.backgroundColor = Const.SetColor.HBackground.color
-    if let toggle = self.darkmodeSettingsCell.customAccessoryView as? UISwitch,
-       toggle.isOn != Defaults.darkMode {
-      toggle.isOn = Defaults.darkMode
-    }
   }
   
   func setup(){
@@ -944,11 +942,13 @@ extension SettingsVC {
     return false //Special access, Promo Code/Login
   }
   
-  var storageDetails: String {
-    let storage = DeviceData().detailStorage
-    let data = String(format: "%.1f",  10*Float(storage.data)/(1000*1000*10))
-    let app =  String(format: "%.1f",  10*Float(storage.app)/(1000*1000*10))
-    return "App: \(app) MB, Daten: \(data) MB"
+  func updateStorageDetails() {
+    onThread {[weak self] in
+      let storage = DeviceData().detailStorage
+      let data = String(format: "%.1f",  10*Float(storage.data)/(1000*1000*10))
+      let app =  String(format: "%.1f",  10*Float(storage.app)/(1000*1000*10))
+      self?.storageDetails = "App: \(app) MB, Daten: \(data) MB"
+    }
   }
   
   var accountSettingsCells:[XSettingsCell] {
@@ -1060,8 +1060,8 @@ extension SettingsVC {
     
     let displayCells
     = App.isAlpha
-    ? [textSizeSettingsCell, darkmodeSettingsCell, edgeTapToNavigateCell, edgeTapToNavigateVisibleCell]
-    : [textSizeSettingsCell, darkmodeSettingsCell, edgeTapToNavigateCell]
+    ? [textSizeSettingsCell, colorModeCell, edgeTapToNavigateCell, edgeTapToNavigateVisibleCell]
+    : [textSizeSettingsCell, colorModeCell, edgeTapToNavigateCell]
     
     return [
       ("Konto".lowerIfTaz, false, accountSettingsCells),
@@ -1363,6 +1363,7 @@ extension SettingsVC {
 class XSettingsCell:UITableViewCell, UIStyleChangeDelegate {
   
   var notificationObservers: [Notification.Observer] = []
+  
   deinit {
     debug("XSettingsCell deinit \(self.textLabel?.text ?? "-")")
     removeObservers()
@@ -1538,6 +1539,19 @@ class NotificationsSettingsCell:XSettingsCell {
   override func setupLayout() {
     padding = 30.0
     super.setupLayout()
+  }
+  
+  func refresh() {
+    self.detailTextLabel?.attributedText = NotificationBusiness.sharedInstance.settingsDetailText
+    if NotificationBusiness.sharedInstance.settingsDetailTextAlert {
+      detailLabelTextColor = .red
+      applyStyles()
+      (customAccessoryView as? UISwitch)?.onTintColor = UIColor(white: 0.6, alpha: 1.0)
+    }
+    if NotificationBusiness.sharedInstance.settingsLink {
+      tapHandler = { NotificationBusiness.sharedInstance.openAppInSystemSettings() }
+    }
+    doLayout()
   }
   
   override func applyStyles() {

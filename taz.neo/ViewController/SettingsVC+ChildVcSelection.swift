@@ -9,74 +9,9 @@
 import NorthLib
 import UIKit
 
-extension SettingsVC{
-  func updateFilterSelectionCell(){
-    filterSelectionCell.setValue(currentFilterSelection.title)
-  }
+class SettingsSelectionViewController<Option: Hashable>: UITableViewController, UIStyleChangeDelegate {
   
-  func showFilterSelection() {
-    let items = [
-      SettingsSelectionViewController<FilterSelection>.Item(
-        .menu,
-        title: FilterSelection.menu.title,
-        detailText: FilterSelection.menu.detailText
-      ),
-      SettingsSelectionViewController<FilterSelection>.Item(
-        .buttons,
-        title: FilterSelection.buttons.title,
-        detailText: FilterSelection.buttons.detailText
-      ),
-      SettingsSelectionViewController<FilterSelection>.Item(
-        .both,
-        title: FilterSelection.both.title,
-        detailText: FilterSelection.both.detailText
-      )
-    ]
-    
-    let controller = SettingsSelectionViewController(
-      title: "Filterauswahl",
-      explanation: "Lege fest, wie die Filterauswahl in der Ausgabenübersicht (Home) angezeigt wird.",
-      items: items,
-      selectedOption: currentFilterSelection
-    ) { [weak self] selection in
-      guard let self else { return }
-      self.currentFilterSelection = selection
-      self.updateFilterSelectionCell()
-    }
-    
-    navigationController?.pushViewController(
-      controller,
-      animated: true
-    )
-  }
-}
-
-enum FilterSelection: String, CaseIterable {
-  case menu
-  case buttons
-  case both
-  
-  var title: String {
-    switch self {
-      case .menu:    return "Menü"
-      case .buttons: return "Schaltflächen"
-      case .both:    return "Menü und Schaltflächen"
-    }
-  }
-  
-  var detailText: String? {
-    switch self {
-      case .both:
-        return "Zeigt die Filterauswahl sowohl im Darstellungsmenü als auch direkt als Schaltflächen in der Ausgabenübersicht an."
-      case .menu:
-        return "Zeigt die Filterauswahl ausschließlich im Darstellungsmenü der Ausgabenübersicht an."
-      case .buttons:
-        return "Zeigt die Filterauswahl ausschließlich als Schaltflächen in der Ausgabenübersicht an. (Standard)"
-    }
-  }
-}
-
-class SettingsSelectionViewController<Option: Hashable>: UITableViewController {
+  var notificationObservers: [Notification.Observer] = []
   
   struct Item {
     let option: Option
@@ -156,6 +91,14 @@ class SettingsSelectionViewController<Option: Hashable>: UITableViewController {
     self.title = title
   }
   
+  public func applyStyles() {
+    tableView.backgroundColor =  Const.SetColor.taz(.tableBackground).color
+    subtitleLabel.textColor = Const.SetColor.ios(.secondaryLabel).color
+    tableView.reloadData()
+    (navigationItem.leftBarButtonItem?.customView as? UIButton)?.backgroundColor =
+      Const.SetColor.taz(.tableBackground).color
+  }
+  
   required init?(coder: NSCoder) {
     fatalError("init(coder:) has not been implemented")
   }
@@ -165,8 +108,17 @@ class SettingsSelectionViewController<Option: Hashable>: UITableViewController {
     navigationController?.setNavigationBarHidden(false, animated: animated)
   }
   
+  public lazy var subtitleLabel: UILabel = {
+    let label = UILabel()
+    label.numberOfLines = 0
+    label.contentFont()
+    label.textColor = Const.SetColor.ios(.secondaryLabel).color
+    return label
+  }()
+  
   override func viewDidLoad() {
     super.viewDidLoad()
+    registerForStyleUpdates()
     installCustomBackButton()
     
     tableView.register(
@@ -176,33 +128,24 @@ class SettingsSelectionViewController<Option: Hashable>: UITableViewController {
     tableView.insetsLayoutMarginsFromSafeArea = false
     tableView.layoutMargins = .zero
     
-    
-    let label = UILabel()
-    label.text = explanation
-    label.numberOfLines = 0
-    label.contentFont()
-    label.textColor = Const.SetColor.ios(.secondaryLabel).color
+    subtitleLabel.text = explanation
     
     let header = UIView()
-    header.addSubview(label)
+    header.addSubview(subtitleLabel)
     //    pin(label, to: header, insets: UIEdgeInsets(top: 12, left: 15, bottom: -12, right: -15))
-    pin(label.left, to: header.left, dist: 16)
-    pin(label.right, to: header.right, dist: -16)
-    pin(label.top, to: header.top, dist: 12)
-    pin(label.bottom, to: header.bottom, dist: -12)
+    pin(subtitleLabel.left, to: header.left, dist: 18)
+    pin(subtitleLabel.right, to: header.right, dist: -18)
+    pin(subtitleLabel.top, to: header.top, dist: 12)
+    pin(subtitleLabel.bottom, to: header.bottom, dist: -12)
     
-    header.frame.size.height = label.systemLayoutSizeFitting(
+    header.frame.size.height = subtitleLabel.systemLayoutSizeFitting(
       CGSize(
-        width: tableView.bounds.width - 32,
+        width: tableView.bounds.width - 36,
         height: UIView.layoutFittingCompressedSize.height
       )
     ).height + 24
     
     tableView.tableHeaderView = header
-    
-    ///apply styles
-//    tableView.backgroundColor = Const.SetColor.HBackground.color
-    tableView.backgroundColor = Const.SetColor.taz(.textFieldBackground).color
   }
   
   override func tableView(
@@ -232,8 +175,9 @@ class SettingsSelectionViewController<Option: Hashable>: UITableViewController {
     
     cell.contentConfiguration = content
     cell.tintColor = .label
-    cell.accessoryType =
-    item.option == selectedOption ? .checkmark : .none
+    cell.backgroundColor = Const.SetColor.taz(.tableCellBackground).color
+    cell.contentView.backgroundColor = Const.SetColor.taz(.tableCellBackground).color
+    cell.accessoryType = item.option == selectedOption ? .checkmark : .none
     
     return cell
   }
@@ -326,30 +270,3 @@ final class XSettingsSelectionCell: XSettingsCell {
   }
 }
 
-@propertyWrapper
-struct DefaultEnum<Enum: RawRepresentable> where Enum.RawValue == String {
-  
-  private let key: String
-  private let defaultValue: Enum
-  
-  var wrappedValue: Enum {
-    get {
-      guard let rawValue = UserDefaults.standard.string(forKey: key),
-            let value = Enum(rawValue: rawValue) else {
-        return defaultValue
-      }
-      return value
-    }
-    set {
-      UserDefaults.standard.set(newValue.rawValue, forKey: key)
-    }
-  }
-  
-  init(
-    _ key: String,
-    default defaultValue: Enum
-  ) {
-    self.key = key
-    self.defaultValue = defaultValue
-  }
-}

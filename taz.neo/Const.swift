@@ -237,6 +237,8 @@ public struct Const {
       case buttonForeground
       case buttonActiveForeground
       case darkViewBorderColor
+      case tableBackground
+      case tableCellBackground
     }
     case taz2(taz2_Custom)//new taz colors
     enum taz2_Custom {
@@ -413,6 +415,10 @@ public struct Const {
           return (.white, .black, nil, nil)
         case .taz(.darkViewBorderColor):
           return (.clear, UIColor.rgb(0xDEDEDE), nil, nil)
+        case .taz(.tableBackground):
+          return (UIColor.rgb(0xF0F0F0), UIColor.black, nil, nil)
+        case .taz(.tableCellBackground):
+          return (UIColor.white, UIColor.rgb(0x1c1c1c), nil, nil)
         case .HomeBackground:
           return (Const.Colors.Light.HomeBackground, Const.Colors.Dark.HomeBackground,nil,nil)
         case .HomeText:
