@@ -50,11 +50,13 @@ extension MainTabVC {
     UIView.animate(withDuration: 0.4) {[weak self] in
       guard let self = self else { return }
       //      self.view.superview?.layoutSubviews()//n
-      helpButtonBottomConstraint?.constant
+      let newOffset
       = -self.helpButtonDefaultBottomDistance
       - self.helpButtonPlayerOffset
       - self.helpButtonToolbarOffset
       - self.helpButtonAdditionalSheetOffset
+      TazAppEnvironment.sharedInstance.helpButtonBottomOffset = -newOffset
+      helpButtonBottomConstraint?.constant = newOffset
     }
   }
 }

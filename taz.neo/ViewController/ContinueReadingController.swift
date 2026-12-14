@@ -351,7 +351,7 @@ class ContinueReadingController: UIViewController, UIStyleChangeDelegate, CanRot
 }
 
 
-fileprivate extension UIViewController {
+extension UIViewController {
   var targetView: UIView {
     if let cvc = self as? ContentVC {
       return cvc.currentWebView ?? cvc.view 

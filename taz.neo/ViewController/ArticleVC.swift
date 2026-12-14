@@ -99,11 +99,11 @@ open class ArticleVC: ContentVC, ContextMenuItemPrivider {
       #warning("former crash here issue of delegate was nil")
       bbHidden = art.html?.isEqualTo(issue.imprint?.html) ?? false
     }
-    
-    if art.bookmarkIconName == nil { bbHidden = true }
+    let bookmarkIconName = art.bookmarkIconName(isBookmarksList: delegate.issue.isBookmarkIssue)
+    if bookmarkIconName == nil { bbHidden = true }
     
     bookmarkButton.isHidden = bbHidden
-    bookmarkButton.buttonView.name = art.bookmarkIconName
+    bookmarkButton.buttonView.name = bookmarkIconName
     
     bookmarkButton.accessibilityLabel
     = art.hasBookmark

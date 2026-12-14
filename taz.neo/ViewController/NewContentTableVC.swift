@@ -678,7 +678,7 @@ class NewContentTableVcCell: UITableViewCell, NotificationObserving {
     
     titleLabel.setTazzeText(article?.title)
     customTextLabel.setTazzeText(article?.teaser)
-    bookmarkButton.image = article?.bookmarkIcon
+    bookmarkButton.image = article?.bookmarkIcon(isBookmarksList: self is BookmarksCell)
     bookmarkButton.tintColor = Const.Colors.appIconGrey
     setActiveColorsIfNeeded()
   }

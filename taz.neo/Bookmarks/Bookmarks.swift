@@ -125,6 +125,7 @@ extension Bookmarks {
   
   /// Prepares for managing bookmarks across multiple lists
   func set(article: Article, active: Bool, in list: StoredSection? = nil) {
+    
     // Retrieve the existing bookmarked article, if any
     let bookmarkedArticle = bookmarkArticle(for: article, in: list)
     
@@ -185,8 +186,17 @@ extension Bookmarks {
   private func removeBookmarked(article: StoredArticle, from section: StoredSection){
     guard let serverId = article.serverId else { return }
     bookmarkedArticles.removeAll{ $0.serverId == serverId }
-    Notification.send(Const.NotificationNames.bookmarkChanged, sender: article)
-    onMainAfter(2.0) {
+    
+    let activeBookmarksViewController = TazAppEnvironment.activeBookmarksViewController
+    
+    let completion = { [weak self] wasTapped in
+      (activeBookmarksViewController as? HelpProviding)?.showHelpButton()
+      if wasTapped {///do not delete
+        self?.bookmarkedArticles.append(article)
+        self?.bookmarkedArticles = self?.bookmarkedArticles.bookmarkOrder() ?? []
+        Notification.send(Const.NotificationNames.bookmarkChanged, sender: article)
+        return
+      }
       // Deactivate the bookmark
       article.pr.removeFromSections(section.pr)
       section.pr.removeFromArticles(article.pr)
@@ -197,6 +207,17 @@ extension Bookmarks {
       BookmarksSyncBusiness.appendLocalDeletedBookmarkMediaSyncId(article.serverId)
       ArticleDB.save()
     }
+    ///only show revert in Bookmarks, everywhere else its revertable
+    if activeBookmarksViewController != nil {
+      let topText = article.title ?? "Artikel"
+      let leftText = article.title == nil ? "entfernt" : "Artikel entfernt"
+      (activeBookmarksViewController as? HelpProviding)?.hideHelpButton()
+      RevertController.show(topText: topText,
+                            leftText: leftText,
+                            bottomDistance: TazAppEnvironment.sharedInstance.helpButtonBottomOffset,
+                            finishHandler: completion)
+    }
+    Notification.send(Const.NotificationNames.bookmarkChanged, sender: article)
   }
 }
 

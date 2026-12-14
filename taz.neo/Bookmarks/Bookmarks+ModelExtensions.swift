@@ -34,13 +34,18 @@ extension Article {
     set { Bookmarks.shared.set(article: self, active: newValue)}
   }
  
-  var bookmarkIconName: String? {
-    if self.articleType == .podcast { return nil }
+  func bookmarkIconName(isBookmarksList: Bool = false) -> String? {
+    if isBookmarksList == false && self.articleType == .podcast { return nil }
     return hasBookmark ? "star-fill" : "star"
   }
   
+  func bookmarkIcon(isBookmarksList: Bool = false) -> UIImage? {
+    guard let name = bookmarkIconName(isBookmarksList: isBookmarksList) else { return nil }
+    return UIImage(named: name)
+  }
+  
   var bookmarkIcon: UIImage? {
-    guard let name = bookmarkIconName else { return nil }
+    guard let name = bookmarkIconName() else { return nil }
     return UIImage(named: name)
   }
 }

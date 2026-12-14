@@ -13,6 +13,7 @@ import BackgroundTasks
 class TazAppEnvironment: NSObject, DoesLog, NotificationObserving {
   
   var notificationObservers: [Notification.Observer] = []
+  var helpButtonBottomOffset: CGFloat = 56.0 ///56 == default/initial tabbar height
   deinit { removeObservers() }
   
   var invalidUniversalLinkOpenPopup = false
@@ -221,6 +222,7 @@ class TazAppEnvironment: NSObject, DoesLog, NotificationObserving {
   }
   
   func appWillTerminate() {
+    RevertController.finishLast()///ensure last deleted Bookmark is persisted
     ArticleDB.save()//You have 5 Seconds!!
     log("App is going to be terminated")
     Defaults.singleton["lastTerminated"] = "\(UsTime.now.sec)"
