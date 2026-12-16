@@ -73,7 +73,10 @@ extension ArticleVC {
       let js = """
       (function() {
           var playIcon = document.getElementById("podcastPlayButton");
-          if (playIcon) { playIcon.src = "\(playIconArtSrc)";}
+          if (playIcon) { 
+            playIcon.src = "\(playIconArtSrc)";
+          }
+          return true;
       })();
       """
       _ = try? await webView.jsexec(js)
