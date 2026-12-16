@@ -71,13 +71,11 @@ extension ArticleVC {
       let playIconArtSrc = active ? "resources/ic_pause_button.svg" : "resources/ic_play_button.svg"
       
       let js = """
-      (function() {
-          var playIcon = document.getElementById("podcastPlayButton");
-          if (playIcon) { 
-            playIcon.src = "\(playIconArtSrc)";
-          }
-          return true;
-      })();
+      var playIcon = document.getElementById("podcastPlayButton");
+      if (playIcon) {
+          playIcon.src = "\(playIconArtSrc)";
+      }
+      null;
       """
       _ = try? await webView.jsexec(js)
     }
