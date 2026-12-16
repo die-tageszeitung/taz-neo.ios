@@ -373,7 +373,7 @@ class BookmarkTVC: UIViewController, ContextMenuItemPrivider, NotificationObserv
     self.view.addSubview(bookmarksTable)
     pin(bookmarksTable, to: self.view, exclude: .top)
     bookmarksTable.isHidden = false
-    
+    registerForStyleUpdates()
     ///It
     pin(bookmarksTable.top, to: header.bottom, dist: -2)
     

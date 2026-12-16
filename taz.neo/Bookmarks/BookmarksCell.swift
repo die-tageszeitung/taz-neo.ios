@@ -10,7 +10,9 @@ import UIKit
 import NorthLib
 
 ///extendeds NewContentTableVcCell to have a share button
-class BookmarksCell: NewContentTableVcCell {
+class BookmarksCell: NewContentTableVcCell, UIStyleChangeDelegate {
+  
+  deinit { removeObservers() }
   
   func onShare(closure:  ((Article, UIView)->())?) { _shareClosure = closure }
   private var _shareClosure: ((
@@ -24,8 +26,13 @@ class BookmarksCell: NewContentTableVcCell {
     dottedLine.setNeedsDisplay()
   }
   
+  public func applyStyles() {
+    updateStyles()
+  }
+  
   override func setup() {
     super.setup()
+    registerForStyleUpdates()
     pin(dottedLine.bottom, to: self.contentView.bottom)
     shareButton.tintColor = Const.Colors.appIconGrey
     content.addSubview(shareButton)

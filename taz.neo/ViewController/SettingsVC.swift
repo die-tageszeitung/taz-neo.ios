@@ -688,6 +688,7 @@ extension SettingsVC {
   
   public func applyStyles() {
     settingsTable.backgroundColor = Const.SetColor.HBackground.color
+    footer.applyStyles()
   }
   
   func setup(){
@@ -1727,6 +1728,7 @@ class SectionHeader: UIView, UIStyleChangeDelegate {
   
   func applyStyles() {
     label.textColor =  Const.SetColor.ios(.label).color
+    chevron?.tintColor = Const.SetColor.ios(.secondaryLabel).color
     self.backgroundColor = Const.SetColor.HBackground.color
   }
   
