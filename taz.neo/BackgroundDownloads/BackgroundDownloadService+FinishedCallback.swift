@@ -24,6 +24,13 @@ extension BackgroundDownloadService {
   func dlCallback(downloadUrl: String, err: Error?) {
     
     log("...Download finished for URL: \(downloadUrl)")
+    guard Thread.isMainThread else {
+      log("⚠️⚠️DO NOT PROCEED, not main")
+      onMain {[weak self] in
+        self?.dlCallback(downloadUrl: downloadUrl, err: err)
+      }
+      return
+    }
     
     ///** Error Handling
     if let err = err {
