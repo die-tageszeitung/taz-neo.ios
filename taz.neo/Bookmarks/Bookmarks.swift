@@ -6,7 +6,7 @@
 //  Copyright © 2024 Norbert Thies. All rights reserved.
 //
 
-import Foundation
+import UIKit
 import NorthLib
 
 /// Manages user bookmarks for articles.
@@ -209,15 +209,119 @@ extension Bookmarks {
     }
     ///only show revert in Bookmarks, everywhere else its revertable
     if activeBookmarksViewController != nil {
-      let topText = article.title ?? "Artikel"
-      let leftText = article.title == nil ? "entfernt" : "Artikel entfernt"
       (activeBookmarksViewController as? HelpProviding)?.hideHelpButton()
-      RevertController.show(topText: topText,
-                            leftText: leftText,
+      RevertController.show(attributedText: makeRevertAttributedText(for: article),
                             bottomDistance: TazAppEnvironment.sharedInstance.helpButtonBottomOffset,
                             finishHandler: completion)
     }
     Notification.send(Const.NotificationNames.bookmarkChanged, sender: article)
+  }
+  
+  private func makeRevertAttributedText(for article: Article) -> NSAttributedString {
+    let normalFont = Const.Fonts.contentFont(size: Const.Size.DefaultFontSize)
+    let boldFont = Const.Fonts.titleFont(size: Const.Size.DefaultFontSize)
+
+    let result = NSMutableAttributedString()
+
+    let leftStyle = NSMutableParagraphStyle()
+    leftStyle.alignment = .left
+
+    let rightStyle = NSMutableParagraphStyle()
+    rightStyle.alignment = .right
+
+    if let title = article.title, !title.isEmpty {
+      result.append(NSAttributedString(
+        string: "Artikel: ",
+        attributes: [.font: normalFont]
+      ))
+      result.append(NSAttributedString(
+        string: "\(title) ",
+        attributes: [.font: boldFont]
+      ))
+    } else {
+      result.append(NSAttributedString(
+        string: "Artikel ",
+        attributes: [.font: boldFont]
+      ))
+    }
+
+    result.append(NSAttributedString(
+      string: "entfernt.",
+      attributes: [.font: normalFont]
+    ))
+
+    let undoText = "Rückgängig?"
+    let labelWidth = Const.Size.RevertSheetWidth - 18.0
+
+    let undoWidth = (undoText as NSString).size(
+      withAttributes: [.font: boldFont]
+    ).width
+
+    let separatorWidth = ( "  " as NSString).size(
+      withAttributes: [.font: normalFont]
+    ).width
+
+    let currentWidth = lastLineWidth(of: result, constrainedTo: labelWidth)
+    let fitsInLastLine = currentWidth + separatorWidth + undoWidth <= labelWidth
+
+    if fitsInLastLine {
+      let paragraphStyle = NSMutableParagraphStyle()
+      paragraphStyle.tabStops = [
+        NSTextTab(textAlignment: .right, location: labelWidth)
+      ]
+      paragraphStyle.defaultTabInterval = 0
+
+      result.append(NSAttributedString(
+        string: "\t\(undoText)",
+        attributes: [
+          .font: boldFont,
+          .paragraphStyle: paragraphStyle
+        ]
+      ))
+    } else {
+      result.append(NSAttributedString(
+        string: "\n\(undoText)",
+        attributes: [
+          .font: boldFont,
+          .paragraphStyle: rightStyle
+        ]
+      ))
+    }
+    
+    let undoRange = (result.string as NSString).range(of: undoText)
+    result.addAttribute(
+      .underlineStyle,
+      value: NSUnderlineStyle.single.rawValue,
+      range: undoRange
+    )
+
+    return result
+  }
+  
+  private func lastLineWidth(of text: NSAttributedString,
+                             constrainedTo width: CGFloat) -> CGFloat {
+    let storage = NSTextStorage(attributedString: text)
+    let layoutManager = NSLayoutManager()
+    let textContainer = NSTextContainer(
+      size: CGSize(width: width, height: .greatestFiniteMagnitude)
+    )
+
+    textContainer.lineFragmentPadding = 0
+    textContainer.lineBreakMode = .byWordWrapping
+
+    layoutManager.addTextContainer(textContainer)
+    storage.addLayoutManager(layoutManager)
+    layoutManager.ensureLayout(for: textContainer)
+
+    let glyphRange = layoutManager.glyphRange(for: textContainer)
+    guard glyphRange.length > 0 else { return 0 }
+
+    let lastLineRect = layoutManager.lineFragmentUsedRect(
+      forGlyphAt: NSMaxRange(glyphRange) - 1,
+      effectiveRange: nil
+    )
+
+    return lastLineRect.width
   }
 }
 

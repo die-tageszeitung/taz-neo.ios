@@ -575,6 +575,7 @@ public struct Const {
     static let TabletSidePadding = CGFloat(35.0)
     static let TabletFormMinWidth = CGFloat(550.0)
     static let BiggerPadding = CGFloat(20.0)
+    static let RevertSheetWidth = CGFloat(280.0)
     static let NewTextFieldHeight = CGFloat(40.0)
     static let TextFieldHeight = CGFloat(36.0)//Default Height of Search Controllers Text Input
     static let SmallPadding = CGFloat(10.0)

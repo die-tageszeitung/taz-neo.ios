@@ -64,29 +64,14 @@ class RevertController: UIViewController, UIStyleChangeDelegate {
   private let bottomDistance: CGFloat
   private let padding: CGFloat = 9
   
-  private let topLabel: UILabel = {
-    let label = UILabel()
-    label.numberOfLines = 0
-    label.boldContentFont()
-    label.textColor = .label
-    return label
-  }()
-  
-  private let leftLabel: UILabel = {
-    let label = UILabel()
-    label.numberOfLines = 0
-    label.contentFont()
-    label.textColor = .label
-    return label
-  }()
-  
-  private let rightLabel: UILabel = {
-    let label = UILabel()
-    label.numberOfLines = 0
-    label.boldContentFont()
-    label.textColor = .label
-    label.textAlignment = .right
-    return label
+  private let label: UILabel = {
+    let lbl = UILabel()
+    lbl.numberOfLines = 0
+    lbl.textColor = .label
+    lbl.numberOfLines = 0
+    lbl.lineBreakMode = .byWordWrapping
+    lbl.lineBreakStrategy = []
+    return lbl
   }()
   
   private let popoverView: UIView = {
@@ -97,49 +82,16 @@ class RevertController: UIViewController, UIStyleChangeDelegate {
     return view
   }()
   
-  private lazy var bottomLabels: UIStackView = {
-    let stack = UIStackView(arrangedSubviews: [
-      leftLabel,
-      rightLabel
-    ])
-    stack.axis = .horizontal
-    stack.alignment = .bottom
-    stack.distribution = .fill
-    stack.spacing = 12
-    return stack
-  }()
-  
-  private lazy var contentStack: UIStackView = {
-    let stack = UIStackView(arrangedSubviews: [
-      topLabel,
-      bottomLabels
-    ])
-    stack.axis = .vertical
-    stack.spacing = 2
-    stack.translatesAutoresizingMaskIntoConstraints = false
-    return stack
-  }()
-  
   // MARK: - Initialization
   
-  private init(
-    topText: String,
-    leftText: String,
-    rightText: String,
-    bottomDistance: CGFloat,
-    finishHandler: @escaping (Bool) -> Void
+  private init(attributedText: NSAttributedString,
+               bottomDistance: CGFloat,
+               finishHandler: @escaping (Bool) -> Void
   ) {
     self.bottomDistance = max(0, bottomDistance)
     self.finishHandler = finishHandler
-    
     super.init(nibName: nil, bundle: nil)
-    
-    topLabel.text = topText
-    leftLabel.text = leftText
-    let attributedRightText
-    = NSMutableAttributedString(string: rightText)
-    attributedRightText.addAttribute(.underlineStyle, value: NSUnderlineStyle.single.rawValue, range: NSRange(location: 0, length: attributedRightText.length))
-    rightLabel.attributedText = attributedRightText
+    label.attributedText = attributedText
   }
   
   required init?(coder: NSCoder) {
@@ -149,18 +101,14 @@ class RevertController: UIViewController, UIStyleChangeDelegate {
   // MARK: - Public
   
   static func show(
-    topText: String = "Artikel",
-    leftText: String = "entfernt",
-    rightText: String = "Rückgängig?",
+    attributedText: NSAttributedString,
     bottomDistance: CGFloat,
     finishHandler: @escaping (Bool) -> Void
   ) {
     guard Thread.isMainThread else {
       DispatchQueue.main.async {
         show(
-          topText: topText,
-          leftText: leftText,
-          rightText: rightText,
+          attributedText: attributedText,
           bottomDistance: bottomDistance,
           finishHandler: finishHandler
         )
@@ -173,9 +121,7 @@ class RevertController: UIViewController, UIStyleChangeDelegate {
       existing.finish(tapped: false, animated: true)
       onMain {
         show(
-          topText: topText,
-          leftText: leftText,
-          rightText: rightText,
+          attributedText: attributedText,
           bottomDistance: bottomDistance,
           finishHandler: finishHandler
         )
@@ -195,9 +141,7 @@ class RevertController: UIViewController, UIStyleChangeDelegate {
     }
     
     let controller = RevertController(
-      topText: topText,
-      leftText: leftText,
-      rightText: rightText,
+      attributedText: attributedText,
       bottomDistance: bottomDistance,
       finishHandler: finishHandler
     )
@@ -236,13 +180,12 @@ class RevertController: UIViewController, UIStyleChangeDelegate {
     view.backgroundColor = .clear
     
     view.addSubview(popoverView)
-    popoverView.addSubview(contentStack)
-    
+    popoverView.addSubview(label)
     pin(popoverView.right, to: view.rightGuide(), dist: -7)
     pin(popoverView.bottom, to: view.bottomGuide(), dist: -bottomDistance)
     pin(popoverView.left, greaterThanOrEqualTo: view.left, dist: 9)
-    popoverWidthConstraint = popoverView.pinWidth(280)
-    pin(contentStack, to: popoverView, dist: padding)
+    popoverWidthConstraint = popoverView.pinWidth(Const.Size.RevertSheetWidth)
+    pin(label, to: popoverView, dist: padding)
     
     popoverView.addGestureRecognizer(
       UITapGestureRecognizer(
@@ -275,9 +218,7 @@ class RevertController: UIViewController, UIStyleChangeDelegate {
       popoverView.shadow()
       popoverView.layer.shadowOffset = CGSize(width: 1, height: 1)
     }
-    [leftLabel, rightLabel, topLabel].forEach {
-      $0.textColor = Const.SetColor.ios(.label).color
-    }
+    label.textColor = Const.SetColor.ios(.label).color
   }
   
   // MARK: - Outside Touches
