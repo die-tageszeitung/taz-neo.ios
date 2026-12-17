@@ -1089,6 +1089,7 @@ open class ContentVC: WebPagerVC, IssueInfo, UIStyleChangeDelegate, Notification
   }
   
   func checkWebViewOnDisplay(isAppResume: Bool = false) {
+    guard #available(iOS 26.0, *) else { return }
     func _doCheck(_ isAppResume: Bool){
       let loadedWebviews = reloadAllWebViewsIfNeeded()
       for webview in loadedWebviews {
