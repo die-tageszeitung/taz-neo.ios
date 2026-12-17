@@ -481,6 +481,8 @@ class TazAppEnvironment: NSObject, DoesLog, NotificationObserving {
     }
     actions.append(sCheck)
     
+    actions.append(UIAlertAction.simulateIssueRefresh{_ in})
+    
     ///Simulate App Termination by System not forced by user
     ///may wait some minutes to test backgroud data update by push
     if (DefaultAuthenticator.getUserData().id ?? "") == "ringo.mueller@taz.de" {

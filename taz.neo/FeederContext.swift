@@ -478,8 +478,25 @@ open class FeederContext: DoesLog, NotificationObserving {
       let gqlCount = gqlFeed.issueCnt
       if gqlCount != storedCount {
         debug(">>> StoredFeed \(gqlFeed.name) has: \(storedCount) PublicationDates remote has: \(gqlCount)")
+        return true
       }
-      return gqlCount != storedCount
+
+      return gqlFeed.issueVersions?.contains { gqlVersion in
+        guard let storedIssue = storedFeed.issues?.first(where: {
+          $0.date == gqlVersion.date
+        }) else {
+          return false
+        }
+
+        let storedVersion = storedIssue.versionLocal ?? 0
+
+        if gqlVersion.versionRemote > storedVersion {
+          debug(">>> StoredIssue \(gqlVersion.date) has local version: \(storedVersion), remote version: \(gqlVersion.versionRemote)")
+          return true
+        }
+
+        return false
+      } ?? false
     }
   }
   

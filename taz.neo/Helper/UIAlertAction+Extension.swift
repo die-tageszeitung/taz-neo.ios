@@ -93,6 +93,32 @@ extension UIAlertAction {
       callback(false)
     }
 
-    return [newIssue, article, textPushAlert, textPushToast]
+    return [newIssue, article, textPushAlert, textPushToast, simulateIssueRefresh(callback: callback)]
+  }
+  
+  static func simulateIssueRefresh(callback: @escaping (Bool) -> ()?) -> UIAlertAction {
+    return Alert.action("Simuliere Ausgaben Aktualisierung") {_ in
+      Log.log("WARNING: simulateIssueRefresh")
+      let issue = TazAppEnvironment.sharedInstance.feederContext?.openedIssue as? StoredIssue
+      let failMsg = issue == nil ? "\n\nSimulation fehlgeschlagen, aktuell ist keine Ausgabe geöffnet!" : ""
+      Alert.message(title: "Simulation Issue Update",
+                    message: "Die aktuell geöffnete Ausgabe wird auf IssueVersion 0 gesetzt und alle mit Lesezeichen markierten Artikel dieser Ausgabe werden aus der Ausgabe gelöscht.\(failMsg)\nAchtung: die so gelöschten Artikel erzeugen Fehler in der Leseliste - das ist Absicht! ", closure: nil)
+      guard let issue else {
+        callback(false)
+        return
+      }
+      issue.pr.versionLocal = 0
+      let bookmarkedServerIds = Set(Bookmarks.shared.bookmarkedArticles.compactMap(\.serverId))
+      
+      issue.allArticles.filter { article in
+          guard let serverId = article.serverId else { return false }
+        if (issue.lastContent as? StoredArticle)?.serverId == serverId { return false }
+          return bookmarkedServerIds.contains(serverId)
+        }
+      .forEach {
+        ($0 as? StoredArticle)?.delete()
+      }
+      callback(false)
+    }
   }
 }
