@@ -10,6 +10,23 @@ import UIKit
 import Network
 
 class BackgroundDownloadService: DoesLog {
+  /**
+   
+ Herausforderungen
+   - crahses vermeiden
+   - gesehen: Background => AppEnv geatartet 
+   
+   - 92 Protokolle aus den letzten 14 Monaten aber keine aktuellen:
+   (PN|M10 2026-03-12 19:06:59) BackgroundDownloadService.updateFeed(_:) Info:
+     ... with date 12.3.2026 von  iPad: iPadOS 26.3.1  App: "die tageszeitung" 1.6.0-2026012701
+   ...den Standardfall! stattdessenbekomme ich immer ... no last issue found
+   
+ d.h. entweder hat iOS 27 etwas geändert oder Änderungen in 1.7.x haben dazu geführt
+   
+   */
+  
+  @Key("lastMasterFeedName")
+  var lastMasterFeedName: String
   
   @Default("autoloadNewIssues")
   var autoloadNewIssues: Bool

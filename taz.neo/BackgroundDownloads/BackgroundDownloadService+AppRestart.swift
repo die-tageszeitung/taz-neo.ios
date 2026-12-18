@@ -16,7 +16,7 @@ extension BackgroundDownloadService {
       log("No Service available")
       return
     }
-    onMain {
+    ensureMain {
       Notification.send(Const.NotificationNames.checkForNewIssues,
                         content: homeHeaderStatus,
                         error: nil,
@@ -24,10 +24,28 @@ extension BackgroundDownloadService {
     }
   }
   
-  func applicationRestarted(with feederContext: FeederContext) {
-    Task{[weak self] in
+  func handleUnfinshedDownloads(with feederContext: FeederContext) {
+    /// übergabe alle notwendigen daten der CoreData objekte an background task
+    guard let storedFeeder = feederContext.storedFeeder else {
+      log("BackgroundDownload: No StoredFeeder available, skip handleUnfinshedDownloads")
+      return
+    }
+    
+    guard let masterFeedName = feederContext.masterFeed?.name else {
+      log("BackgroundDownload: No masterFeed available, skip handleUnfinshedDownloads")
+      return
+    }
+    
+    guard let gqlFeeder = feederContext.gqlFeeder else {
+      log("BackgroundDownload: gqlFeeder currently not available, skip handleUnfinshedDownloads")
+      return
+    }
+    
+    let feedPath = storedFeeder.feedDir(masterFeedName).path
+    notifyHome(.processAutoLoaded)
+    
+    Task.detached(priority: .medium) {[weak self] in
       guard let self = self,
-      let masterFeed = feederContext.masterFeed else { return }
       /// Helper
       var outdatedDurationDays : Double {
         switch publicationSchedule {
@@ -49,12 +67,12 @@ extension BackgroundDownloadService {
       = autoloadOnlyInWLAN
       && TazAppEnvironment.sharedInstance.feederContext?.netAvailability.isMobile == true
       
-      log("BDL: restore Download Data from UserDefaults for: \(downloadDateKeys.count) issue dates and resume all download Tasks skipDownloadNoWlan: \(skipDownloadNoWlan)")
+      log("BackgroundDownload: restore Download Data from UserDefaults for: \(downloadDateKeys.count) issue dates and resume all download Tasks skipDownloadNoWlan: \(skipDownloadNoWlan)")
       for issueDateKey in downloadDateKeys { //only issue downloads here
-        notifyHome(skipDownloadNoWlan ? .autoloadErrorNoWlan : .loadIssue)
         do {
-          let feed = try await loadFeedFromJsonFile(feederContext: feederContext,
-                                                    feedName: masterFeed.name,
+          let feed = try await loadFeedFromJsonFile(gqlFeeder: gqlFeeder,
+                                                    feedPath: feedPath,
+                                                    masterFeedName: masterFeedName,
                                                     issueDateKey: issueDateKey)
           guard let issue = feed.issues?.first else {
             throw BackgroundDownloadError("No Issue found!")
@@ -63,18 +81,18 @@ extension BackgroundDownloadService {
           /// In Case of error the next issueDateKey is handled
           /// in case of error e.g. the issue is already in temp storage it woun't be added again
           try tempStorage.add(issue)
-          log("BDL ...loaded data for issue: \(issueDateKey)")
+          log("BackgroundDownload: ...loaded data for issue: \(issueDateKey)")
           
           guard let zipUrl = issue.zipUrl else {
-            log("BDL No zipUrl for issue: \(issueDateKey)")
+            log("BackgroundDownload: No zipUrl for issue: \(issueDateKey)")
             continue
           }
           
           guard let idd = getDownloadData(forDownloadUrl: zipUrl) else {
-            log("BDL No DownloadData for issue: \(issueDateKey)")
+            log("BackgroundDownload: No DownloadData for issue: \(issueDateKey)")
             continue
           }
-          log("BDL DownloadData for issue: \(issueDateKey) found issue is: \(idd.isDownloaded ? "downloaded" : "not downloaded")")
+          log("BackgroundDownload: DownloadData for issue: \(issueDateKey) found issue is: \(idd.isDownloaded ? "downloaded" : "not downloaded")")
           if idd.isDownloaded == true {
             log("set isAutodownloading compleete!")
             issue.setAutodownloadCompleete()
@@ -86,11 +104,11 @@ extension BackgroundDownloadService {
             throw BackgroundDownloadError("Download outdated for issue \(issueDateKey) remove data!")
           }
         } catch {
-          log("BDL ⚠️ Failed to load data for issue \(issueDateKey): \(error)")
-          log("BDL ...Delete Default for: \(issueDateKey)")///could not be restored
+          log("BackgroundDownload: ⚠️ Failed to load data for issue \(issueDateKey): \(error)")
+          log("BackgroundDownload: ...Delete Default for: \(issueDateKey)")///could not be restored
           removeDownloadData(forIssueKey: issueDateKey)
         }
-      }
+      }///end of for loop
       let openDl = backgroundSession.hasOpenDownloads ///issue, audio and resources downloads
       handlePendingTasks(in: masterFeed)
       if skipDownloadNoWlan { return }

@@ -66,7 +66,7 @@ extension BackgroundDownloadService {
     
     ///** collect some environment
     guard let feederContext = feederContext,
-          let masterFeed = feederContext.masterFeed else {
+          let masterFeed = feederContext.masterFeed else {/////executed from Thread 2=> crash
       log("⚠️ WARNING: target feed available")
       return
     }

@@ -47,6 +47,7 @@ public struct Const {
     /// Some resource filenames
     static let checkForNewIssues = "NotificationName.checkForNewIssues"
     static let publicationDatesChanged = "NotificationName.publicationDatesChanged"
+    static let feederReady = "NotificationName.feederReady"
     static let feederReachable = "NotificationName.feederReachable"
     static let feederChanged = "NotificationName.feederChanged"
     static let selectedFeedChange = "NotificationName.feedChange"

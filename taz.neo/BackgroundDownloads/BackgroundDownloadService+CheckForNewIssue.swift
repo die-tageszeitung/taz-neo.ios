@@ -58,7 +58,6 @@ extension BackgroundDownloadService {
       return
     }
     guard let feederContext = Self.shared.feederContext,
-          let feed = feederContext.masterFeed,
           let gqlFeeder = Self.shared.feederContext?.gqlFeeder else {
       Self.shared.log("...static checkForNewIssue skipped, environment missing!")
       fetchCompletionHandler?(.noData)
@@ -75,7 +74,7 @@ extension BackgroundDownloadService {
       Self.shared.log("...static checkForNewIssue skipped, last fully downloaded issue is current from: \(Self.shared.lastFullyDownloadedIssueDate?.short ?? "-")")
       fetchCompletionHandler?(.noData)
       ///maybe enqueued not downloaded, not saved to db
-      Self.shared.handlePendingTasks(in: feed)//persist stuff
+      Self.shared.handlePendingTasks()
       ///maybe re-start download? BackgroundSession.restartAllArchivedDownloads EXPERIMENTELL!!!
       return
     }
@@ -171,7 +170,7 @@ fileprivate extension BackgroundDownloadService {
       log("...downloading IssueData \(zipUrl.lastPathComponent) from: \(zipUrl) to: \(issue.dir?.path ?? "")")
       
       let (downloadId, startTime) = try await feederContext.gqlFeeder
-        .markStartDownloadAsync(feed: masterFeed,
+        .markStartDownloadAsync(feedName: lastMasterFeedName,
                                 issue: issue,
                                 isAutomatically: true,
                                 returnOnMain: false)
@@ -202,7 +201,7 @@ fileprivate extension BackgroundDownloadService {
       /// Schedule background task to resume Download if Autodownload did not started
       scheduleBackgroundIssueCheck(earliestBeginDate: Date(timeIntervalSinceNow: 60 * 60))
       ///persist data to db
-      handlePendingTasks(in: masterFeed)
+      handlePendingTasks()
       ///push notification callback
       ///
       ///In case of app restart in celuar show user info to enable wlan for download
@@ -316,7 +315,7 @@ fileprivate extension BackgroundDownloadService {
   /// - `lastFromJsonFile`: The latest issue date loaded from a local JSON file.
   /// - `lastFromSingleton`: The latest issue date held in memory (e.g., a singleton).
   func lastLocalIssueDate(feederContext: FeederContext, masterFeedName: String) throws -> Date? {
-    let dbDate = try lastFromDatabase(for: feederContext)
+    let dbDate = try lastFromDatabase(for: feederContext)//executed from Thread 6=> crash
     let lastFromJsonFile = try lastFromJsonFile(for: feederContext, masterFeedName: masterFeedName)
     let allDates = [dbDate, lastFromJsonFile, lastFromSingleton]
     log("db: \(String(describing: dbDate?.short)), json: \(String(describing: lastFromJsonFile?.short)), singleton: \(String(describing: lastFromSingleton?.short))")
@@ -337,7 +336,7 @@ fileprivate extension BackgroundDownloadService {
   /// returns the date
   private func lastFromJsonFile(for feederContext: FeederContext, masterFeedName: String) throws -> Date? {
     guard let issueDateKey = downloadDateKeys.max() else { return nil }
-    guard let feeder = feederContext.storedFeeder else {
+    guard let feeder = feederContext.storedFeeder else {//executed from Thread 3=> crash
       throw BackgroundDownloadError("db not initialized yet, try again later")
     }
     let feedPath = feeder.feedDir(masterFeedName).path

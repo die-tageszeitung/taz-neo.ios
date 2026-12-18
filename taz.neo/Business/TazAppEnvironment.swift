@@ -304,7 +304,7 @@ class TazAppEnvironment: NSObject, DoesLog, NotificationObserving {
   func setupFeeder(isStartup: Bool = true) {
     let feeder = Defaults.currentFeeder
     log("Connecting to feeder: \(feeder.name)")
-    Notification.receiveOnce("feederReady", observer: self) { [weak self] notification in
+    Notification.receiveOnce(Const.NotificationNames.feederReady, observer: self) { [weak self] notification in
       guard let self, let fctx = notification.sender as? FeederContext else { return }
       self.debug(fctx.storedFeeder?.toString() ?? "-")
       if isStartup { self.startup() }

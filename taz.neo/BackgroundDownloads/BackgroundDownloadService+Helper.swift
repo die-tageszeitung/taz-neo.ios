@@ -83,13 +83,13 @@ public extension Issue {
 // MARK: - GqlFeeder Helper extension
 
 extension GqlFeeder {
-  func markStartDownloadAsync(feed: Feed, issue: Issue, isAutomatically: Bool, returnOnMain: Bool) async throws -> (String, UsTime) {
+  func markStartDownloadAsync(feedName: String, issue: Issue, isAutomatically: Bool, returnOnMain: Bool) async throws -> (String, UsTime) {
     let pushToken = Defaults.lastKnownPushToken
     let isPush = pushToken != nil
     debug("Sending start of download to server (auto) issueDateKey: \(issue.date.ISO8601)")
     
     return try await withCheckedThrowingContinuation { continuation in
-      startDownload(feed: feed, issue: issue, isPush: isPush, pushToken: pushToken, isAutomatically: isAutomatically, returnOnMain: returnOnMain) { res in
+      startDownload(feedName: feedName, issue: issue, isPush: isPush, pushToken: pushToken, isAutomatically: isAutomatically, returnOnMain: returnOnMain) { res in
         switch res {
           case .success(let value):
             continuation.resume(returning: (value, UsTime.now))

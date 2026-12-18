@@ -15,7 +15,7 @@ class FetchNewStatusHeader: UIView {
   
   ///Possible States
   enum status:String {
-    case offline, online, fetchNewIssues, fetchMoreIssues, loadPreview, loadIssue, downloadError, none, stoppedLoadOvw, autoloadErrorNoWlan
+    case offline, online, fetchNewIssues, fetchMoreIssues, loadPreview, loadIssue, downloadError, none, stoppedLoadOvw, autoloadErrorNoWlan, processAutoLoaded
     ///Message for the user
     var infoMessage:String? {
       get {
@@ -60,7 +60,7 @@ class FetchNewStatusHeader: UIView {
     var showActivity:Bool {
       get {
         switch self {
-          case .fetchNewIssues, .fetchMoreIssues, .loadPreview, .loadIssue:
+          case .fetchNewIssues, .fetchMoreIssues, .loadPreview, .loadIssue, .processAutoLoaded:
             return true
           default:
             return false

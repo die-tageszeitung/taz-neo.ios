@@ -1571,7 +1571,7 @@ open class GqlFeeder: Feeder, DoesLog {
 //  }
 //    
   /// Signal server that download has been started
-  public func startDownload(feed: Feed, issue: Issue, isPush: Bool,
+  public func startDownload(feedName: String, issue: Issue, isPush: Bool,
                             pushToken: String?, isAutomatically: Bool,
                             returnOnMain: Bool = true,
                             closure: @escaping(Result<String,Error>)->()) {
@@ -1593,7 +1593,7 @@ open class GqlFeeder: Feeder, DoesLog {
     
     let request = """
     downloadStart(
-      feedName: "\(feed.name)", 
+      feedName: "\(feedName)", 
       issueDate: "\(self.date2a(issue.date))",
       appVersionCode: \(App.bundleVersionCode),
       isPush: \(isPush ? "true" : "false"),

@@ -9,7 +9,7 @@
 import Foundation
 import NorthLib
 
-/// MARK: - Application Restart Handling
+/// MARK: - Application Resume Handling
 extension BackgroundDownloadService {
   ///fast & lightweight...do not load from json!
   func handleEnterForeground() {
@@ -17,13 +17,15 @@ extension BackgroundDownloadService {
       self?.backgroundSession.resume(archived: false, priority: 1.0)
     }
     if tempStorage.hasActiveDownloads {
-      #warning("check if recieve feeder ready required!")
-      //otherwise ...
-      log("BDL App entered foreground, execute pending tasks...")
+      log("BackgroundDownload: App entered foreground, execute pending tasks...")
       if let feed = TazAppEnvironment.sharedInstance.feederContext?.masterFeed {
         handlePendingTasks(in: feed)
+        return
       }
-      
+      Notification.receiveOnce(Const.NotificationNames.feederReady){[weak self] _ in
+        guard let feed = TazAppEnvironment.sharedInstance.feederContext?.masterFeed else { return }
+        self?.handlePendingTasks(in: feed)
+      }
     }
   }
 }

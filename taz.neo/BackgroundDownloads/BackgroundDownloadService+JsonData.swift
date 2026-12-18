@@ -12,13 +12,11 @@ import NorthLib
 extension BackgroundDownloadService {
   
   /// Loads feed from JSON file
-  func loadFeedFromJsonFile(feederContext: FeederContext,
-                            feedName: String,
+  func loadFeedFromJsonFile(gqlFeeder: GqlFeeder,
+                            feedPath: String,
+                            masterFeedName: String,
                             issueDateKey: String) async throws -> Feed {
-    guard let storedFeeder = feederContext.storedFeeder else {
-      throw BackgroundDownloadError("No StoredFeeder available.")
-    }
-    let feedPath = storedFeeder.feedDir(feedName).path
+
     let filePath = "\(feedPath)/\(issueDateKey)/\(BackgroundDownloadService.jsonDataFilename)"
     let file = File(filePath)
     log("Loading feed from JSON file: \(filePath)")
@@ -26,7 +24,7 @@ extension BackgroundDownloadService {
       throw BackgroundDownloadError("File \(filePath) does not exist.")
     }
     
-    let response = try await feederContext.gqlFeeder.gqlSession?.query(
+    let response = try await gqlFeeder.gqlSession?.query(
       graphql: "",
       type: [String: GqlFeeder.FeedRequest].self,
       fromData: file.data
@@ -36,24 +34,22 @@ extension BackgroundDownloadService {
       throw BackgroundDownloadError("FEHLER: 'feedRequest' not found in saved response.")
     }
     
-    guard let masterFeedName = feederContext.masterFeed?.name,
-          let feed = frqResponse.feeds.first(where: {$0.name == masterFeedName}) else {
+    guard let feed = frqResponse.feeds.first(where: {$0.name == masterFeedName}) else {
       throw BackgroundDownloadError("FEHLER: No feed found in saved response.")
     }
     
     // Set references like done in GqlFeeder.Feeder.feedWithIssues
-    feed.gqlFeeder = feederContext.gqlFeeder
+    feed.gqlFeeder = gqlFeeder
     #warning("TODO HECK MAYBE FEED SETTING IS MISSING! DEBUG")
+    #warning("??????????????????????")
     for issue in feed.issues ?? [] {
       (issue as? GqlIssue)?.setPayload(
-        feeder: feederContext.gqlFeeder,
+        feeder: gqlFeeder,
         isPages: Defaults.autoloadPdfOrFacsimile,
         withAudio: self.autoloadAudio
       )
-      
       for section in (issue.sections as? [GqlSection]) ?? [] {
         section.primaryIssue = issue
-        
         if let articles = section.articles as? [GqlArticle] {
           for article in articles {
             article.primaryIssue = issue

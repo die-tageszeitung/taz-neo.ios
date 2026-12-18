@@ -175,7 +175,7 @@ class TestController: PageCollectionVC, NotificationObserving {
       guard let (loaded, total) = notification.content as? (Int64,Int64) else {return }
       print("resource progress: \(loaded)/\(total)")
     }
-    Notification.receive("feederReady", observer: self) { notification in 
+    Notification.receive(Const.NotificationNames.feederReady, observer: self) { notification in 
       guard let fctx = notification.sender as? FeederContext,
       let storedFeeder = fctx.storedFeeder else { return }
       self.feederContext = fctx

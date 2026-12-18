@@ -158,14 +158,19 @@ extension BackgroundDownloadService {
     }
   }
   
-  /// execute tasks that need to be performed to persist data, generate facsimile or inform UI
-  func handlePendingTasks(in masterFeed: StoredFeed) {
-    ensureMain { [weak self] in
-      self?.handlePendingTasksOnMain(in: masterFeed)
+  /// Execute tasks that need to be performed to persist data,
+  /// generate facsimile or inform UI.
+  func handlePendingTasks() {
+    Task { @MainActor [weak self] in
+      self?.handlePendingTasksOnMain()
     }
   }
-  
-  private func handlePendingTasksOnMain(in masterFeed: StoredFeed) {
+
+  @MainActor
+  private func handlePendingTasksOnMain() {
+    guard let masterFeed = TazAppEnvironment.sharedInstance.feederContext?.masterFeed else {
+      return
+    }
     log("handlePendingTasks")
     
     let finishedStoredIssues = persistCurrentIssues(in: masterFeed)

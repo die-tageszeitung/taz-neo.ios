@@ -60,8 +60,16 @@ open class FeederContext: DoesLog, NotificationObserving {
       Notification.send(Const.NotificationNames.selectedFeedChange)
     }
   }
+  
+  public var masterFeed: StoredFeed? { storedFeeder?.masterFeed as? StoredFeed }
+  public var bookmarkFeed: StoredFeed? { storedFeeder?.bookmarkFeed as? StoredFeed }
+  
   var selectedFeedName:String? { selectedFeed?.name }
   var masterFeedName:String? { masterFeed?.name }
+  
+  ///empty if none
+  @Key("lastMasterFeedName")
+  var lastMasterFeedName: String
 
   /// Name (title) of Feeder, base Dir in 
   public var name: String
@@ -95,15 +103,15 @@ open class FeederContext: DoesLog, NotificationObserving {
   public private(set) var storedFeeder: StoredFeeder? {
     didSet {
       if storedFeeder == nil { return }
+      if let mfName = storedFeeder?.masterFeed?.name {
+        lastMasterFeedName = mfName
+      }
       if selectedFeed == nil
       || storedFeeder?.feeds.contains(where: { $0.feedId == selectedFeed!.feedId}) == false {
         selectedFeed = storedFeeder?.masterFeed as? StoredFeed
       }
     }
   }
-  
-  public var masterFeed: StoredFeed? { storedFeeder?.masterFeed as? StoredFeed }
-  public var bookmarkFeed: StoredFeed? { storedFeeder?.bookmarkFeed as? StoredFeed }
   
   /// Feeds identified during `updateFeeder` as having fewer locally stored
   /// issues or publication dates than available remotely and requiring
@@ -244,7 +252,7 @@ open class FeederContext: DoesLog, NotificationObserving {
       oldMasterPersistentFeed.type = "isMaster"
     }
 
-    notify("feederReady")
+    notify(Const.NotificationNames.feederReady)
     cleanupOldIssues(deleteOlder: true)//requires inited bookmarks
     checkAppUpdate()
     
@@ -258,7 +266,7 @@ open class FeederContext: DoesLog, NotificationObserving {
       BackgroundDownloadService.shared.updateFeed(masterFeed)
       handleSoftDataUpdatesIfNeeded(feed:masterFeed)
     }
-    onMainAfter(2.0){[weak self] in  self?.handleUnfinshedDownloads() }
+    BackgroundDownloadService.shared.handleUnfinshedDownloads(with: self)
   }
   
   func checkForNewIssues(force: Bool = false, wasManuallyTriggered: Bool = false){
@@ -789,10 +797,6 @@ open class FeederContext: DoesLog, NotificationObserving {
       needsUpdate = !issue.isCompleetePDF(in: issueDir)
     }
     return needsUpdate
-  }
-  
-  func handleUnfinshedDownloads(){
-    BackgroundDownloadService.shared.applicationRestarted(with: self)
   }
   
   func cleanupOldIssues(deleteOlder:Bool = false){
