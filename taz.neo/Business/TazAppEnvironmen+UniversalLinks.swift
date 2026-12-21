@@ -57,20 +57,15 @@ extension TazAppEnvironment {
   }
   
   func receiveUniversalLink(_ url: URL) {
-    guard feederContext != nil else {
-      appOpenedByUniversalLinkUrl = url
-      return
-    }
-    Usage.track(Usage.event.various.OpenByLink, name: url.absoluteString)
-    guard let destination = AppLinkParser.parse(url) else {
-      log("TazAppEnvironment.receiveUniversalLink: cannot parse universal link: \(url)")
-      requestOpenLinkInBrowser(for: url, contentNotFound: false)
-      return
-    }
-    
     if TazAppEnvironment.sharedInstance.feederContext?.masterFeed != nil {
-      log("TazAppEnvironment.receiveUniversalLink parsed universal link: \(url)")
-      navigate(to: destination, originalUrl: url)
+      if let destination = AppLinkParser.parse(url) {
+        log("TazAppEnvironment.receiveUniversalLink parsed universal link: \(url)")
+        navigate(to: destination, originalUrl: url)
+      }
+      else {
+        log("TazAppEnvironment.receiveUniversalLink: cannot parse universal link: \(url)")
+        requestOpenLinkInBrowser(for: url, contentNotFound: false)
+      }
       return
     }
     
@@ -78,12 +73,13 @@ extension TazAppEnvironment {
     
     Notification.receiveOnce("feederReady", observer: self) { [weak self] _ in
       onMainAfter {
-        self?.navigate(to: destination, originalUrl: url)
+        self?.receiveUniversalLink(url)
       }
     }
   }
   
   private func navigate(to destination: AppLinkDestination, originalUrl: URL) {
+    Usage.track(Usage.event.various.OpenByLink, name: originalUrl.absoluteString)
     switch destination {
       case let .home(date):
         log("UniversalLink.navigate: home, date: \(date?.short ?? "-")")
