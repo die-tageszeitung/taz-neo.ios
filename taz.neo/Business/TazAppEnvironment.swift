@@ -18,6 +18,8 @@ class TazAppEnvironment: NSObject, DoesLog, NotificationObserving {
   
   var invalidUniversalLinkOpenPopup = false
   
+  var appOpenedByUniversalLinkUrl: URL?
+  
   @Default("autoSyncBookmarks")
   var autoSyncBookmarks: Bool
   
@@ -324,6 +326,11 @@ class TazAppEnvironment: NSObject, DoesLog, NotificationObserving {
         log("ERROR cannot finalizePendingDownloads, missing SortFeed")
       }
       _ = Usage.shared//init usage, setup Tracking
+      
+      if let link = appOpenedByUniversalLinkUrl {
+        appOpenedByUniversalLinkUrl = nil
+        receiveUniversalLink(link)
+      }
     }
     feederContext = FeederContext(name: feeder.name, url: feeder.url)
   }

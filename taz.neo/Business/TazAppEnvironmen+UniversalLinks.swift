@@ -57,6 +57,10 @@ extension TazAppEnvironment {
   }
   
   func receiveUniversalLink(_ url: URL) {
+    guard feederContext != nil else {
+      appOpenedByUniversalLinkUrl = url
+      return
+    }
     Usage.track(Usage.event.various.OpenByLink, name: url.absoluteString)
     guard let destination = AppLinkParser.parse(url) else {
       log("TazAppEnvironment.receiveUniversalLink: cannot parse universal link: \(url)")
