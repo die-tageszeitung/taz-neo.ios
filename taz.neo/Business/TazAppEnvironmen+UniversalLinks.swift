@@ -154,6 +154,8 @@ enum AppLinkParser {
       .split(separator: "/")
       .map(String.init)
 
+    if parts.count == 0 { return .home(date: nil) }
+    
     // 1. Search tab
     // /search
     if parts == ["search"] { return .search }
