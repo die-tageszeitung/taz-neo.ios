@@ -150,8 +150,6 @@ open class SettingsVC: UIViewController, UIStyleChangeDelegate, NotificationObse
   
   var feederContext: FeederContext
   
-  var storageDetails: String = ""
-  
   /// factory to create images for cells accessory view; attend every cell needs its own image!
   var webviewImage: UIImageView {
     get {
@@ -498,7 +496,7 @@ open class SettingsVC: UIViewController, UIStyleChangeDelegate, NotificationObse
   
   lazy var memoryUsageCell: XSettingsCell
   = XSettingsCell(text: "Speichernutzung",
-                  detailText: storageDetails,
+                  detailText: "...",
                   tapHandler: {[weak self] in
     self?.log("StorageDetails tapped")
     self?.memoryUsageCellTapCount += 1
@@ -645,7 +643,6 @@ open class SettingsVC: UIViewController, UIStyleChangeDelegate, NotificationObse
   }
   
   public override func viewWillAppear(_ animated: Bool) {
-    updateStorageDetails()
     super.viewWillAppear(animated)
     navigationController?.isNavigationBarHidden = true
   }
@@ -654,7 +651,7 @@ open class SettingsVC: UIViewController, UIStyleChangeDelegate, NotificationObse
     super.viewDidAppear(animated)
     checkNotifications()
     trackScreen()
-    memoryUsageCell.detailTextLabel?.text = storageDetails
+    updateStorageDetails()
   }
     
   required public init(feederContext: FeederContext) {
@@ -948,7 +945,9 @@ extension SettingsVC {
       let storage = DeviceData().detailStorage
       let data = String(format: "%.1f",  10*Float(storage.data)/(1000*1000*10))
       let app =  String(format: "%.1f",  10*Float(storage.app)/(1000*1000*10))
-      self?.storageDetails = "App: \(app) MB, Daten: \(data) MB"
+      onMain {[weak self] in
+        self?.memoryUsageCell.detailTextLabel?.text = "App: \(app) MB, Daten: \(data) MB"
+      }
     }
   }
   
@@ -1234,7 +1233,6 @@ extension SettingsVC {
       StoredIssue.deleteAllIssues(feed: masterFeed)
       onMainAfter { [weak self] in
         self?.refreshAndReload()
-        self?.memoryUsageCell.detailTextLabel?.text = self?.storageDetails
         Notification.send(Const.NotificationNames.refreshOverview)
         TazAppEnvironment.sharedInstance.feederContext?.checkForNewIssues()
       }
