@@ -127,19 +127,8 @@ public extension StoredObject {
   }
   
   /// Execute fetch request and return stored records
-//  static func get(request: NSFetchRequest<PO>) -> [Self] {
-//    return
-//  }
-
   static func get(request: NSFetchRequest<PO>) -> [Self] {
-      let start = CFAbsoluteTimeGetCurrent()
-
-    let result:[Self] = getPersistent(request: request).map { Self(persistent: $0) }
-
-    FetchCounter.fetchCount += 1
-    FetchCounter.fetchTime += CFAbsoluteTimeGetCurrent() - start
-
-      return result
+    return getPersistent(request: request).map { Self(persistent: $0) }
   }
   
   /// Return all stored records
@@ -151,11 +140,6 @@ public extension StoredObject {
   func save() { ArticleDB.save() }
   
 } // StoredObject
-
-class FetchCounter {
-  static var fetchCount = 0
-  static var fetchTime: CFAbsoluteTime = 0
-}
 
 extension PersistentFileEntry: PersistentObject {
   
